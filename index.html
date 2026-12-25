@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Hydro — Water Tracker</title>
 <style>
 :root{
@@ -949,22 +952,15 @@ if(start===end)return false;
 if(start>end)return current>=start||current<end;
 return current>=start&&current<end;
 }
-function sendHydroNotification(title,body){
+async function sendHydroNotification(title,body){
 if(!notificationSupported()||Notification.permission!=="granted")return false;
+const options={body,tag:"hydro-water-reminder",icon:"icon-192.png"};
 try{
-let notification=new Notification(title,{
-body,
-tag:"hydro-water-reminder",
-renotify:false
-});
-notification.onclick=()=>{
-window.focus();
-notification.close();
-};
-return true;
-}catch(error){
-return false;
-}
+const worker="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
+if(worker)await worker.showNotification(title,options);
+else new Notification(title,options);
+return true
+}catch(error){return false}
 }
 async function testHydroNotification(){
 if(!notificationSupported()){
@@ -975,11 +971,11 @@ if(Notification.permission!=="granted"){
 let allowed=await requestNotificationPermission();
 if(!allowed)return;
 }
-let sent=sendHydroNotification("Hydro says hello 💧","Time for a refreshing drink of water!");
+let sent=await sendHydroNotification("Hydro says hello 💧","Time for a refreshing drink of water!");
 if(sent)showToast("Test notification sent!");
 else showToast("This browser could not display the notification.");
 }
-function checkHydrationReminder(){
+async function checkHydrationReminder(){
 if(!currentUser||!data.reminder)return;
 if(!notificationSupported()||Notification.permission!=="granted")return;
 if(isQuietTime())return;
@@ -991,7 +987,7 @@ saveData();
 return;
 }
 if(now-data.lastReminder<interval)return;
-let sent=sendHydroNotification("Time to hydrate! 💧","Take a water break and keep your Hydro streak going.");
+let sent=await sendHydroNotification("Time to hydrate! 💧","Take a water break and keep your Hydro streak going.");
 if(sent){
 data.lastReminder=now;
 saveData();
@@ -1056,6 +1052,7 @@ else showAuth("signin");
 loadFirebase().catch(err=>{if(!currentUser)showAuthMessage(err.message)})
 }
 initialize();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
