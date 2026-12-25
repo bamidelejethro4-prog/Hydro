@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-192.png">
 <title>Hydro — Water Tracker</title>
 <style>
 :root{
@@ -954,7 +954,7 @@ return current>=start&&current<end;
 }
 async function sendHydroNotification(title,body){
 if(!notificationSupported()||Notification.permission!=="granted")return false;
-const options={body,tag:"hydro-water-reminder",icon:"icon-192.png"};
+const options={body,tag:"hydro-water-reminder",icon:"logo-192.png"};
 try{
 const worker="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
 if(worker)await worker.showNotification(title,options);
