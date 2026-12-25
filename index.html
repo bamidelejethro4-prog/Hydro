@@ -338,7 +338,7 @@ body.dark .field{color:var(--ink)}
 </form>
 </div>
 <button class="guest-button" id="guestButton" type="button">Continue as <span>Guest →</span></button>
-<div class="auth-footer">Your hydration journey, one sip at a time 🌱</div>
+<div class="auth-footer">Your hydration journey, one sip at a time 🌱<br><a href="privacy.html" style="color:#079fc8">Privacy Policy</a></div>
 </section>
 
 <section id="appScreen" class="app-screen hidden">
@@ -364,13 +364,13 @@ body.dark .field{color:var(--ink)}
 <path d="M95 222L98 261Q99 278 116 278Q131 276 127 261L124 220" fill="url(#yellow)"/><path d="M163 222L171 256Q175 274 192 270Q207 266 200 251L184 217" fill="url(#yellow)"/>
 <ellipse cx="140" cy="183" rx="79" ry="77" fill="url(#bodyGreen)"/>
 <ellipse cx="66" cy="166" rx="19" ry="29" fill="#80d633" transform="rotate(-40 66 166)"/><ellipse cx="213" cy="157" rx="19" ry="29" fill="#80d633" transform="rotate(35 213 157)"/>
-<path d="M76 105Q138 49 206 105L214 126Q141 145 69 126Z" fill="url(#yellow)"/><path d="M67 122Q137 100 221 122Q226 133 208 137Q137 125 70 140Z" fill="#f5a800"/>
-<ellipse cx="108" cy="164" rx="11" ry="7" fill="#ff8291"/><ellipse cx="174" cy="164" rx="11" ry="7" fill="#ff8291"/>
+<g id="hat-cap"><path d="M76 105Q138 49 206 105L214 126Q141 145 69 126Z" fill="url(#yellow)"/><path d="M67 122Q137 100 221 122Q226 133 208 137Q137 125 70 140Z" fill="#f5a800"/>
+</g><g id="hat-party" class="hidden"><path d="M140 40L98 128Q140 142 184 128Z" fill="#9b7bff"/><path d="M122 78L160 90M109 105L173 118" stroke="#ffd44c" stroke-width="8"/><circle cx="140" cy="40" r="13" fill="#ff6480"/></g><g id="hat-crown" class="hidden"><path d="M82 128L76 62L113 96L140 50L167 96L204 62L198 128Q140 142 82 128Z" fill="#ffc400" stroke="#e59a00" stroke-width="4"/><circle cx="140" cy="112" r="9" fill="#ff4f70"/></g><ellipse cx="108" cy="164" rx="11" ry="7" fill="#ff8291"/><ellipse cx="174" cy="164" rx="11" ry="7" fill="#ff8291"/>
 <g id="faceHappy"><path d="M119 148Q126 138 134 148M151 148Q159 138 167 148" stroke="#25351b" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path d="M129 159Q141 174 155 159" stroke="#4a761b" stroke-width="3" fill="none" stroke-linecap="round"/>
 <path d="M135 164Q142 177 151 164" fill="#f15a69"/>
 </g><g id="faceThirsty" class="hidden"><circle cx="126" cy="146" r="5" fill="#25351b"/><circle cx="159" cy="146" r="5" fill="#25351b"/><path d="M115 136L133 131M152 131L170 136" stroke="#25351b" stroke-width="3" stroke-linecap="round"/><path d="M129 172Q142 158 155 172" stroke="#4a761b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M197 135Q209 152 197 159Q185 152 197 135Z" fill="#5fd0ee"/></g><path d="M82 179Q140 201 200 178L193 199Q148 223 94 197Z" fill="#ff6480"/>
-<g id="faceParty" class="hidden" font-size="30"><text x="20" y="110">✨</text><text x="235" y="100">🎉</text><text x="240" y="230">⭐</text></g></svg>
+<g id="hat-shades" class="hidden"><rect x="104" y="134" width="34" height="22" rx="9" fill="#17191c"/><rect x="147" y="134" width="34" height="22" rx="9" fill="#17191c"/><path d="M137 141H148" stroke="#17191c" stroke-width="4"/></g><g id="faceParty" class="hidden" font-size="30"><text x="20" y="110">✨</text><text x="235" y="100">🎉</text><text x="240" y="230">⭐</text></g></svg>
 </div>
 <div class="bottom-actions">
 <button class="add-button" id="openAdd">💧 Add Water</button>
@@ -385,6 +385,7 @@ body.dark .field{color:var(--ink)}
 <div class="card"><div class="card-title">Last 7 Days</div><svg class="week-chart" id="weekChart" viewBox="0 0 320 165" preserveAspectRatio="none"></svg><div style="font-size:11px;color:#999">Your daily intake compared with each day's goal.</div></div>
 <div class="card"><div class="card-title">Today's Water Log</div><div id="todayLog"></div></div>
 <div class="card"><div class="card-title">Badges 🏅</div><div id="badges" class="presets"></div></div>
+<div class="card"><div class="card-title">Mascot Outfits 🎩</div><div id="outfits" class="presets"></div></div>
 <div class="card"><div class="card-title">Friends Leaderboard 🏆</div>
 <div id="friendsGuest" class="setting-desc">Create an account to compete with friends.</div>
 <div id="friendsBox">
@@ -442,6 +443,8 @@ body.dark .field{color:var(--ink)}
 <div class="setting-row"><div><div class="setting-name">Dark appearance</div><div class="setting-desc">Switch between light and dark</div></div><input class="toggle" id="darkToggle" type="checkbox"></div>
 <button class="secondary-button" id="resetToday">Reset Today's Intake</button>
 <button class="danger-button" id="resetAll">Reset My Tracker Data</button>
+<button class="danger-button" id="deleteAccount">Delete My Account</button>
+<div style="text-align:center;margin-top:14px"><a href="privacy.html" style="color:#079fc8;font-size:12px">Privacy Policy</a></div>
 </div>
 <div style="text-align:center;color:#aaa;font-size:11px;margin:10px 0 20px">HYDRO · Stay hydrated 💧</div>
 </section>
@@ -486,6 +489,11 @@ body.dark .field{color:var(--ink)}
 <button class="save-button hidden" id="usePlan">Use this goal</button>
 <div class="setting-desc" style="margin-top:12px;line-height:1.6">This is a general estimate for healthy adults, not medical advice. If you are pregnant, breastfeeding, under 18, or have kidney, heart or other health problems, ask a doctor how much to drink. Heat and exercise can change your needs.</div>
 <button class="close-modal" id="closePlan">Close</button></div></div>
+<div class="overlay" id="deleteOverlay"><div class="drawer"><div class="handle"></div><h2>Delete your account?</h2><p>This permanently removes your account, water records and shared streak. You cannot undo it.</p>
+<div class="field-group"><label for="deletePassword">Enter your password to confirm</label><input class="field" id="deletePassword" type="password" autocomplete="current-password"></div>
+<div id="deleteMessage" class="auth-error hidden"></div>
+<button class="danger-button" id="confirmDelete">Delete permanently</button>
+<button class="close-modal" id="closeDelete">Cancel</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -494,7 +502,7 @@ body.dark .field{color:var(--ink)}
 const STORAGE={session:"hydro_session_v3",guest:"hydro_guest_data_v2",legacy:"hydro_tracker_v1"};
 const DEFAULT_DATA={
 name:"Friend",goal:2500,goalHistory:[],presets:[150,250,500],entries:[],
-sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
+hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
 };
 const FIREBASE_VERSION="13.5.1";
 const firebaseConfig={
@@ -523,6 +531,7 @@ goal,goalHistory:history,
 presets:Array.isArray(source.presets)?source.presets.filter(n=>Number.isInteger(n)&&n>0&&n<=10000).slice(0,6):[150,250,500],
 entries:Array.isArray(source.entries)?source.entries.filter(e=>e&&typeof e.date==="string"&&Number.isFinite(e.ml)&&e.ml>0&&Number.isFinite(e.time)&&(typeof e.id==="string"||typeof e.id==="number")):[],
 reminder:!!source.reminder,dark:!!source.dark,
+hat:["cap","party","crown","shades"].includes(source.hat)?source.hat:"cap",
 sex:["female","male"].includes(source.sex)?source.sex:"",
 weight:Number.isFinite(source.weight)&&source.weight>=30&&source.weight<=250?source.weight:0,
 friends:Array.isArray(source.friends)?source.friends.filter(c=>typeof c==="string"&&/^[A-Za-z0-9]{6,128}$/.test(c)).slice(0,20):[],
@@ -724,6 +733,28 @@ try{await authService.signUp({name,email,password,goal})}
 catch(err){showAuthMessage(friendlyError(err))}
 finally{setLoading(button,false)}
 });
+const deleteOverlay=document.getElementById("deleteOverlay");
+document.getElementById("deleteAccount").onclick=()=>{document.getElementById("deletePassword").value="";document.getElementById("deleteMessage").classList.add("hidden");deleteOverlay.classList.add("show")};
+document.getElementById("closeDelete").onclick=()=>deleteOverlay.classList.remove("show");
+document.getElementById("confirmDelete").onclick=async()=>{
+const button=document.getElementById("confirmDelete"),message=document.getElementById("deleteMessage"),password=document.getElementById("deletePassword").value;
+const fail=text=>{message.textContent=text;message.classList.remove("hidden")};
+if(!password){fail("Enter your password.");return}
+setLoading(button,true,"Deleting...");
+let stopped=false;
+try{
+const user=fb.auth.currentUser;
+await fb.reauthenticateWithCredential(user,fb.EmailAuthProvider.credential(user.email,password));
+stopCloud();stopped=true;
+await fb.deleteDoc(boardRef(user.uid));
+await fb.deleteDoc(fb.doc(fb.db,"users",user.uid));
+await fb.deleteUser(user);
+localStorage.removeItem("hydro_last_reminder_"+user.uid);localStorage.removeItem(STORAGE.session);
+data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("Your account was deleted")
+}catch(err){
+fail(friendlyError(err)+(stopped?" Reload the page and try again.":""))
+}finally{setLoading(button,false)}
+};
 document.getElementById("guestButton").onclick=()=>{activateUser(authService.continueAsGuest());showToast("Welcome to Hydro!")};
 
 const forgotOverlay=document.getElementById("forgotOverlay");
@@ -756,10 +787,13 @@ document.getElementById("progressFill").style.width=Math.min(percent,100)+"%";
 document.getElementById("streakDisplay").textContent=streakCount()+" Day Streak";
 document.getElementById("greeting").textContent=total>=data.goal?`Amazing work, ${data.name}! Goal completed 🎉`:total>0?`You're doing great, ${data.name}!`:`Let's get hydrated today, ${data.name}!`;
 document.getElementById("undoHome").disabled=todayEntries().length===0;
-document.getElementById("faceThirsty").classList.toggle("hidden",total>0);
-document.getElementById("faceHappy").classList.toggle("hidden",total===0);
+const lastDrink=Math.max(0,...todayEntries().map(e=>e.time));
+const sad=total===0||(total<data.goal&&!isQuietTime()&&Date.now()-lastDrink>=2*60*60*1000);
+document.getElementById("faceThirsty").classList.toggle("hidden",!sad);
+document.getElementById("faceHappy").classList.toggle("hidden",sad);
+if(sad&&total>0)document.getElementById("greeting").textContent=`Hydro misses you, ${data.name}. Time for a sip 🥺`;
 document.getElementById("faceParty").classList.toggle("hidden",total<data.goal);
-publishStreak()
+wearOutfit();publishStreak()
 }
 
 const waterOverlay=document.getElementById("waterOverlay");
@@ -801,7 +835,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",
 if(tab==="stats"){renderStats();renderLeaderboard()}if(tab==="settings")renderSettings()
 }
 
-function renderStats(){renderChart();renderLog();renderBadges();renderFriendControls()}
+function renderStats(){renderChart();renderLog();renderBadges();renderOutfits();renderFriendControls()}
 function renderChart(){
 let chart=document.getElementById("weekChart");chart.replaceChildren();let NS="http://www.w3.org/2000/svg",days=[];
 for(let i=6;i>=0;i--){
@@ -841,6 +875,7 @@ let guest=currentUser?.type==="guest",name=guest?"Guest":currentUser.name,email=
 document.getElementById("profileName").textContent=name;document.getElementById("profileEmail").textContent=email;
 document.getElementById("profileAvatar").textContent=name.charAt(0).toUpperCase();
 document.getElementById("profileTag").textContent=guest?"GUEST MODE":"SYNCED ACCOUNT";
+document.getElementById("deleteAccount").classList.toggle("hidden",guest);
 document.getElementById("nameInput").value=data.name;document.getElementById("goalInput").value=data.goal;
 document.getElementById("presetInput").value=data.presets.join(", ");
 document.getElementById("reminderToggle").checked=data.reminder;
@@ -1067,6 +1102,7 @@ setInterval(checkHydrationReminder,30000);
 let shownDay=dateKey();
 function refreshIfNewDay(){if(currentUser&&shownDay!==dateKey()){shownDay=dateKey();renderAll()}}
 setInterval(refreshIfNewDay,30000);
+setInterval(()=>{if(currentUser)renderHome()},60000);
 document.addEventListener("visibilitychange",refreshIfNewDay);
 document.addEventListener("visibilitychange",()=>{
 if(document.visibilityState==="visible")checkHydrationReminder();
@@ -1115,6 +1151,21 @@ const entry={name:data.name.slice(0,40),streak:streakCount(),date:dateKey()},key
 if(key===lastPublished)return;
 lastPublished=key;
 fb.setDoc(boardRef(currentUser.id),entry).catch(()=>{lastPublished="";showToast("Could not share your streak")})
+}
+const OUTFITS=[["cap","🧢","Yellow cap",0],["party","🥳","Party hat",3],["crown","👑","Crown",7],["shades","😎","Cap and shades",14]];
+function wearOutfit(){
+const item=OUTFITS.find(o=>o[0]===data.hat),hat=item&&bestStreak()>=item[3]?data.hat:"cap";
+document.getElementById("hat-cap").classList.toggle("hidden",hat==="party"||hat==="crown");
+["party","crown","shades"].forEach(h=>document.getElementById("hat-"+h).classList.toggle("hidden",hat!==h))
+}
+function renderOutfits(){
+const box=document.getElementById("outfits"),best=bestStreak();box.replaceChildren();
+OUTFITS.forEach(([id,icon,name,days])=>{
+const b=document.createElement("button");b.className="preset"+(data.hat===id?" selected":"");
+b.disabled=best<days;b.textContent=(best<days?"🔒 ":icon+" ")+name+(best<days?" · "+days+"-day streak":"");
+b.onclick=()=>{data.hat=id;saveData();wearOutfit();renderOutfits();showToast("Looking good! "+icon)};
+box.appendChild(b)
+})
 }
 function renderFriendControls(){
 const account=currentUser?.type==="account";
