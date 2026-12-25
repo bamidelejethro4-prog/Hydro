@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Hydro — Water Tracker</title>
+<style>
+:root{
+--blue:#16b6dc;--blue2:#079fc8;--ice:#eafaff;--green:#7acb32;
+--ink:#17191c;--muted:#999da4;--bg:#fff;--surface:#fff;
+--soft:#f5f8fa;--border:#edf0f2;--shadow:0 10px 35px rgba(0,0,0,.07)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#f0f3f5;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.phone{width:100%;max-width:430px;min-height:100dvh;margin:auto;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 20px 115px}
+.hidden{display:none!important}
+.status{height:38px;display:flex;justify-content:space-between;align-items:center;padding:0 5px;font-size:14px;font-weight:700}
+.status-right{display:flex;gap:7px;align-items:center}.status-right svg{width:19px;height:17px}
+.demo-badge{display:inline-flex;align-items:center;gap:6px;border-radius:30px;background:#fff6e8;color:#a76a16;padding:7px 11px;font-size:10px;font-weight:750;white-space:nowrap}
+.demo-dot{width:6px;height:6px;border-radius:50%;background:#e7a43a}
+.auth-screen{flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 0 20px;animation:appear .35s ease}
+.brand{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:900;letter-spacing:-1px}
+.brand-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:var(--ice);font-size:24px}
+.auth-mascot{width:115px;height:125px;margin:20px 0 6px}
+.auth-heading{text-align:center;font-size:27px;font-weight:900;letter-spacing:-1px;margin:8px 0}
+.auth-subtitle{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 20px;max-width:290px}
+.auth-card{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:25px;padding:20px;box-shadow:var(--shadow)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:var(--soft);border-radius:14px;margin-bottom:22px}
+.auth-tab{padding:11px;border:0;background:transparent;border-radius:11px;color:#92979d;font-size:13px;font-weight:750}
+.auth-tab.active{background:white;color:var(--blue2);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.field-group{margin-bottom:15px}.field-group label{display:block;font-size:12px;font-weight:750;margin-bottom:8px}
+.field-wrap{position:relative}
+.field{width:100%;border:1px solid #e8ecef;background:#fafcfd;border-radius:13px;padding:14px;outline:none;font-size:14px;color:var(--ink);transition:.2s}
+.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(22,182,220,.09)}
+.field::placeholder{color:#b2b7bc}.password-field{padding-right:65px}
+.show-password{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#079fc8;font-size:11px;font-weight:750}
+.auth-options{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:4px 0 18px;gap:10px}
+.check-label{display:flex;align-items:center;gap:7px;color:#777e85}.check-label input{accent-color:var(--blue)}
+.text-button{border:0;background:none;color:var(--blue2);font-size:12px;font-weight:750;padding:5px 0}
+.primary{width:100%;min-height:51px;border:0;border-radius:15px;color:white;background:linear-gradient(135deg,#22c3e4,#079fc8);font-size:14px;font-weight:800;box-shadow:0 7px 17px rgba(17,179,215,.19)}
+.primary:active{transform:scale(.97)}
+.auth-error,.auth-success{padding:10px 12px;border-radius:11px;font-size:12px;margin-bottom:14px;line-height:1.5}
+.auth-error{color:#d64e58;background:#fff0f1}.auth-success{color:#288b54;background:#edfff4}
+.auth-footer{text-align:center;color:#a1a5aa;font-size:11px;margin-top:19px;line-height:1.7}
+.guest-button{border:0;background:transparent;color:#7f8990;font-weight:750;font-size:13px;padding:17px;margin-top:5px}
+.guest-button span{color:var(--blue2)}
+.app-screen{flex:1;display:flex;flex-direction:column}
+.header{display:flex;justify-content:space-between;align-items:center;margin-top:25px}
+.goal-label{font-size:10px;color:var(--muted);letter-spacing:.7px;font-weight:700;margin-bottom:5px}
+.goal-value{font-size:21px;font-weight:850}
+.streak{background:#f8f8f8;border-radius:30px;padding:10px 13px;display:flex;gap:7px;align-items:center;font-size:12px;font-weight:750}
+.main-content{flex:1;display:flex;flex-direction:column;align-items:center}
+.progress-area{text-align:center;margin-top:48px;width:100%}
+.amount-line{display:flex;align-items:center;justify-content:center;gap:9px}
+.amount{font-size:clamp(58px,17vw,75px);letter-spacing:-4px;line-height:1;font-weight:900}
+.unit{font-size:16px;color:#858990;font-weight:650;margin-top:12px}
+.percent{background:var(--ice);color:#13a9ce;border-radius:20px;padding:7px 10px;font-size:12px;font-weight:800}
+.greeting{color:#96999f;font-size:14px;margin-top:19px}
+.progress-track{height:7px;width:70%;max-width:260px;background:#edf0f2;border-radius:20px;margin:18px auto 0;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#21c4e5,#0ca7d0);border-radius:inherit;transition:width .5s ease}
+.mascot-area{width:100%;max-width:260px;margin:45px auto 20px;display:flex;justify-content:center;position:relative}
+.mascot{width:100%;overflow:visible;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 13px 15px rgba(70,150,70,.09))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.mascot.happy{animation:bounce .55s ease}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-20px) scale(1.06)}70%{transform:translateY(0) scale(.97)}}
+.bottom-actions{margin-top:auto;padding-top:15px;width:100%}
+.add-button{width:88%;margin:auto;display:flex;justify-content:center;align-items:center;gap:10px;height:62px;border:0;color:white;font-weight:750;font-size:16px;border-radius:40px;background:linear-gradient(135deg,#21c1e3,#09a9d2);box-shadow:0 7px 18px rgba(17,179,215,.22)}
+.undo-button{display:block;margin:12px auto 0;border:0;background:transparent;color:#a1a5aa;font-size:12px;padding:8px}
+.nav{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 70px));height:65px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-radius:40px;box-shadow:0 8px 30px rgba(0,0,0,.10);display:flex;justify-content:space-around;align-items:center;z-index:20}
+.nav button{border:0;width:65px;height:47px;border-radius:25px;color:#777b80;background:transparent;display:grid;place-items:center;gap:2px}
+.nav button.active{background:#f0faff;color:#08acd4}.nav svg{width:21px;height:21px}
+.nav small{font-size:9px;display:none}.nav button.active small{display:block}
+.screen{display:none;flex:1;animation:appear .3s ease}.screen.active{display:flex;flex-direction:column}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-heading{font-size:28px;font-weight:850;letter-spacing:-.8px;margin:35px 0 7px}
+.page-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:19px;margin-bottom:14px;box-shadow:0 5px 18px rgba(0,0,0,.025)}
+.card-title{font-size:14px;font-weight:800;margin-bottom:17px}
+.week-chart{width:100%;height:160px;overflow:visible}
+.chart-label{fill:#999;font-size:10px}.chart-bar{fill:#c9f2fa}.chart-bar.today{fill:#13b5dc}.chart-goal{stroke:#c4c8cc;stroke-dasharray:4 4}
+.log-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f2f2f2}
+.log-row:last-child{border-bottom:0}.log-left{display:flex;align-items:center;gap:12px}
+.log-icon{width:39px;height:39px;border-radius:13px;background:#e8faff;display:grid;place-items:center}
+.log-name{font-size:13px;font-weight:750}.log-time{font-size:11px;color:#a0a3a8;margin-top:4px}
+.log-amount{font-weight:800;font-size:13px}
+.delete-entry{border:0;background:#fff1f1;color:#df6666;border-radius:9px;padding:7px 10px;margin-left:7px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #f1f2f3;gap:12px}
+.setting-row:last-child{border:0}.setting-name{font-size:14px;font-weight:750}
+.setting-desc{font-size:11px;color:var(--muted);margin-top:4px}
+.save-button,.secondary-button,.danger-button{border:0;border-radius:13px;padding:13px 17px;font-weight:750;width:100%;margin-top:10px}
+.save-button{background:var(--blue);color:white}.secondary-button{background:#effaff;color:#079fc8}.danger-button{background:#fff1f1;color:#d75c5c}
+.toggle{appearance:none;width:43px;height:25px;border-radius:20px;background:#ddd;position:relative;cursor:pointer;flex-shrink:0}
+.toggle:checked{background:#22b9dc}.toggle:after{content:"";position:absolute;width:19px;height:19px;background:white;border-radius:50%;left:3px;top:3px;transition:.2s}
+.empty{text-align:center;color:#aaa;padding:25px 5px;font-size:13px}
+.profile-card{background:linear-gradient(135deg,#eafaff,#f7fdff);border:1px solid #d9f4fb;border-radius:21px;padding:17px;margin-bottom:15px}
+.profile-top{display:flex;align-items:center;gap:12px}
+.avatar{width:49px;height:49px;border-radius:17px;background:white;display:grid;place-items:center;font-size:23px;color:#079fc8;font-weight:900}
+.profile-name{font-size:15px;font-weight:850;color:#18333b}
+.profile-email{font-size:11px;color:#72929b;margin-top:4px;word-break:break-all}
+.profile-tag{display:inline-block;margin-top:7px;background:#fff;color:#079fc8;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:800}
+.profile-actions{display:flex;gap:8px;margin-top:15px}
+.profile-actions button{flex:1;border:1px solid #d4edf4;border-radius:11px;background:white;color:#079fc8;padding:10px 5px;font-size:11px;font-weight:750}
+.profile-actions button:last-child{color:#d65b65;border-color:#f7dddd}
+.overlay{position:fixed;inset:0;background:rgba(15,20,25,.38);backdrop-filter:blur(5px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.drawer{background:white;width:min(430px,100%);padding:25px 23px calc(28px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;animation:slideUp .3s ease;max-height:90dvh;overflow:auto}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.handle{height:5px;width:42px;background:#e5e7e9;border-radius:5px;margin:0 auto 22px}
+.drawer h2{font-size:22px;margin:0 0 7px}.drawer p{color:#999;font-size:13px;margin:0 0 22px}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.preset{border:1px solid #e8eff1;background:#f8fcfd;border-radius:16px;padding:14px 5px;color:#159fbe;font-weight:800}
+.preset.selected{border-color:var(--blue);background:#eafaff}
+.custom-area{margin-top:22px}.custom-area label{display:block;font-size:12px;font-weight:750;margin-bottom:9px}
+.custom-line{display:flex;gap:9px}.custom-line input{flex:1;min-width:0}
+.custom-line button{border:0;border-radius:13px;background:var(--blue);color:white;font-weight:750;padding:0 20px}
+.close-modal{background:transparent;border:0;color:#999;display:block;margin:17px auto 0;padding:8px 15px}
+.toast{position:fixed;bottom:105px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#202428;color:white;padding:12px 19px;border-radius:30px;font-size:12px;font-weight:700;z-index:100;transition:.3s;white-space:nowrap;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.dark{--bg:#15191e;--surface:#20262c;--ink:#f4f5f6;--muted:#9ba4aa;--soft:#252b32;--border:#303840}
+body.dark .phone,body.dark .nav,body.dark .drawer{background:var(--bg)}
+body.dark .card{border-color:#303840}
+body.dark .streak,body.dark .field{background:#252c32;color:var(--ink);border-color:#343b42}
+body.dark .auth-card{background:var(--surface)}
+body.dark .auth-tab.active{background:#303941}
+body.dark .auth-tabs{background:#252c32}
+body.dark .nav{box-shadow:0 5px 25px rgba(0,0,0,.4)}
+body.dark .drawer{color:var(--ink)}
+body.dark .log-row,body.dark .setting-row{border-color:#343b42}
+body.dark .secondary-button{background:#203a43}
+body.dark .profile-card{background:#20343b;border-color:#35515a}
+body.dark .profile-name{color:white}
+body.dark .profile-email{color:#b2cbd1}
+body.dark .profile-actions button{background:#253c44;color:#9fe8fa;border-color:#35515a}
+body.dark .profile-tag{background:#253c44}
+body.dark .preset{background:#252c32;border-color:#343b42}
+body.dark .field{color:var(--ink)}
+
+/* Original small-screen and phone mockup rules */
+@media(min-width:500px){
+ body{padding:25px 0}
+ .phone{min-height:min(900px,calc(100vh - 50px));height:min(900px,calc(100vh - 50px));border-radius:35px;box-shadow:0 20px 80px rgba(0,0,0,.12)}
+ .nav{bottom:max(35px,calc((100vh - 900px)/2 + 18px))}
+}
+@media(max-height:740px){
+ .progress-area{margin-top:25px}
+ .mascot-area{margin-top:22px;max-width:205px}
+ .auth-mascot{width:90px;height:95px;margin:8px 0}
+ .auth-screen{padding-top:12px}
+ .auth-heading{font-size:24px}
+}
+
+/* TABLET LAYOUT */
+@media(min-width:600px){
+ body{padding:0;background:#f3f6f8}
+ .phone{
+  width:100%;max-width:none;min-height:100dvh;height:auto;
+  margin:0;border-radius:0;box-shadow:none;
+  padding:24px 34px 110px;overflow:visible
+ }
+ .status{max-width:1100px;width:100%;margin:0 auto}
+ .auth-screen{width:100%;max-width:510px;margin:auto;justify-content:center;padding:35px 0}
+ .auth-card{padding:25px}
+ .auth-mascot{width:125px;height:135px}
+ .app-screen{width:100%;max-width:1050px;margin:0 auto}
+ .header{margin-top:30px}
+ .progress-area{margin-top:55px}
+ .mascot-area{max-width:300px;margin-top:45px}
+ .add-button{max-width:420px}
+ .nav{
+  bottom:22px;left:50%;transform:translateX(-50%);
+  width:min(390px,calc(100% - 80px));height:70px
+ }
+ .screen{width:100%}
+ .card{padding:22px}
+ .week-chart{height:190px}
+ .overlay{align-items:center;padding:20px}
+ .drawer{border-radius:25px;width:min(480px,100%);padding:28px;max-height:85dvh}
+ .toast{bottom:110px}
+}
+
+/* LARGE TABLETS AND SMALL LAPTOPS */
+@media(min-width:800px) and (max-width:999px){
+ .phone{padding-left:55px;padding-right:55px}
+ .app-screen{max-width:900px}
+ .main-content{max-width:780px;margin:0 auto;width:100%}
+ .progress-area{margin-top:65px}
+ .mascot-area{max-width:330px;margin-top:55px}
+ .screen#stats .card{padding:25px}
+}
+
+/* DESKTOP DASHBOARD */
+@media(min-width:1000px){
+ body{padding:0;background:#f3f6f8}
+ .phone{
+  width:100%;max-width:1500px;min-height:100vh;height:auto;
+  margin:0 auto;border-radius:0;box-shadow:none;
+  padding:28px 55px 45px 285px;overflow:visible
+ }
+ .status{height:36px;padding:0;max-width:none}
+ .auth-screen{max-width:500px;margin:35px auto;justify-content:center}
+ .auth-card{padding:26px}
+ .auth-mascot{width:125px;height:135px}
+ .app-screen{width:100%;max-width:none;margin:0}
+ .nav{
+  position:fixed;left:max(20px,calc((100vw - 1500px)/2 + 25px));
+  top:50%;bottom:auto;transform:translateY(-50%);
+  width:220px;height:auto;min-height:310px;
+  padding:20px 14px;border-radius:25px;
+  flex-direction:column;justify-content:center;gap:13px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 8px 35px rgba(0,0,0,.08)
+ }
+ .nav button{
+  width:100%;height:58px;border-radius:15px;
+  display:flex;flex-direction:row;justify-content:flex-start;
+  align-items:center;gap:14px;padding:0 20px
+ }
+ .nav button.active{background:#eafaff;color:#079fc8}
+ .nav button small,.nav button.active small{
+  display:block;font-size:14px;font-weight:750
+ }
+ .nav svg{width:22px;height:22px;flex-shrink:0}
+ #home.active{
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;
+  min-height:calc(100vh - 110px)
+ }
+ #home>.header{grid-column:1;margin:15px 0 10px}
+ #home .main-content{
+  width:100%;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(300px, .9fr);
+  grid-template-rows:1fr auto;
+  align-items:center;column-gap:45px;
+  max-width:1100px;margin:0 auto
+ }
+ #home .progress-area{
+  grid-column:1;grid-row:1;
+  margin:0;text-align:left;align-self:end;padding-bottom:20px
+ }
+ #home .amount-line{justify-content:flex-start;flex-wrap:wrap}
+ #home .amount{font-size:clamp(65px,7vw,100px)}
+ #home .unit{font-size:19px}
+ #home .greeting{font-size:16px;margin-top:22px}
+ #home .progress-track{margin:22px 0 0;width:100%;max-width:390px;height:9px}
+ #home .mascot-area{
+  grid-column:2;grid-row:1/3;
+  width:100%;max-width:390px;margin:0 auto;
+  align-self:center
+ }
+ #home .bottom-actions{
+  grid-column:1;grid-row:2;
+  width:100%;max-width:450px;margin:0;padding:15px 0 35px
+ }
+ #home .add-button{width:100%;height:65px}
+ #home .undo-button{margin-left:0}
+ .screen#stats.active,.screen#settings.active{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;column-gap:22px;row-gap:0
+ }
+ .screen#stats>.page-heading,.screen#stats>.page-sub,
+ .screen#settings>.page-heading,.screen#settings>.page-sub{
+  grid-column:1/-1
+ }
+ .page-heading{font-size:32px;margin-top:25px}
+ .page-sub{margin-bottom:25px}
+ .screen#stats .card,.screen#settings .card{width:100%;margin-bottom:20px}
+ .screen#stats .card:first-of-type{grid-column:1}
+ .screen#stats .card:nth-of-type(2){grid-column:2}
+ .screen#settings .profile-card{grid-column:1/-1}
+ .screen#settings .card:nth-of-type(2){grid-column:1}
+ .screen#settings .card:nth-of-type(3){grid-column:2}
+ .screen#settings .card:nth-of-type(4){grid-column:1/-1}
+ .screen#settings>div:last-child{grid-column:1/-1}
+ .week-chart{height:200px}
+ .overlay{align-items:center;padding:25px}
+ .drawer{width:min(500px,100%);border-radius:25px;padding:30px;max-height:85vh}
+ .toast{bottom:30px}
+ body.dark{background:#11161b}
+ body.dark .phone{background:var(--bg)}
+ body.dark .nav{background:#20262c}
+}
+
+/* EXTRA-WIDE DESKTOP */
+@media(min-width:1400px){
+ .phone{padding-left:310px;padding-right:75px}
+ .nav{width:235px}
+ #home .main-content{max-width:1200px;column-gap:75px}
+ #home .mascot-area{max-width:440px}
+ .screen#stats.active,.screen#settings.active{column-gap:28px}
+}
+
+/* ACCESSIBILITY */
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+<section id="authScreen" class="auth-screen hidden">
+<div class="brand"><div class="brand-icon">💧</div>Hydro</div>
+<svg class="auth-mascot" viewBox="0 0 280 300">
+<path d="M137 68C100 14 45 25 35 47C67 80 108 92 137 68Z" fill="#8bd83b"/>
+<path d="M139 67C173 14 224 26 240 48C208 80 168 91 139 67Z" fill="#55bf2d"/>
+<ellipse cx="140" cy="185" rx="79" ry="77" fill="#80d632"/>
+<path d="M76 105Q138 49 206 105L214 126Q141 145 69 126Z" fill="#ffd44c"/>
+<path d="M67 122Q137 100 221 122Q226 133 208 137Q137 125 70 140Z" fill="#f5a800"/>
+<ellipse cx="108" cy="164" rx="11" ry="7" fill="#ff8291"/><ellipse cx="174" cy="164" rx="11" ry="7" fill="#ff8291"/>
+<path d="M119 148Q126 138 134 148M151 148Q159 138 167 148" stroke="#25351b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M129 159Q141 174 155 159" stroke="#4a761b" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
+<h1 class="auth-heading" id="authHeading">Welcome to Hydro 💧</h1>
+<p class="auth-subtitle" id="authSubtitle">Your daily hydration journey starts here. Let's build healthier habits together.</p>
+<div class="auth-card">
+<div class="auth-tabs">
+<button class="auth-tab active" id="signInTab" type="button">Sign In</button>
+<button class="auth-tab" id="signUpTab" type="button">Create Account</button>
+</div>
+<div id="authMessage" aria-live="polite"></div>
+<form id="signInForm" novalidate>
+<div class="field-group"><label for="loginEmail">Email address</label><input class="field" id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+<div class="field-group"><label for="loginPassword">Password</label><div class="field-wrap"><input class="field password-field" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="show-password" type="button" data-target="loginPassword">Show</button></div></div>
+<div class="auth-options"><label class="check-label"><input type="checkbox" id="rememberMe" checked>Remember me</label><button class="text-button" id="forgotButton" type="button">Forgot password?</button></div>
+<button class="primary" id="loginButton" type="submit">Sign In</button>
+</form>
+<form id="signUpForm" class="hidden" novalidate>
+<div class="field-group"><label for="registerName">Your name</label><input class="field" id="registerName" type="text" autocomplete="name" maxlength="40" placeholder="Your name" required></div>
+<div class="field-group"><label for="registerEmail">Email address</label><input class="field" id="registerEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
+<div class="field-group"><label for="registerPassword">Create password</label><div class="field-wrap"><input class="field password-field" id="registerPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required><button class="show-password" type="button" data-target="registerPassword">Show</button></div></div>
+<div class="field-group"><label for="confirmPassword">Confirm password</label><input class="field" id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required></div>
+<div class="field-group"><label for="registerGoal">Your daily goal (ml)</label><input class="field" id="registerGoal" type="number" min="500" max="8000" step="50" value="2500" required><small style="color:#999;font-size:11px">You can choose any goal from 500 to 8,000 ml.</small></div>
+<button class="primary" id="registerButton" type="submit">Create My Account</button>
+<div class="auth-footer">Your goal can be changed anytime in Hydro settings.</div>
+</form>
+</div>
+<button class="guest-button" id="guestButton" type="button">Continue as <span>Guest →</span></button>
+<div class="auth-footer">Your hydration journey, one sip at a time 🌱</div>
+</section>
+
+<section id="appScreen" class="app-screen hidden">
+<section class="screen active" id="home">
+<div class="header">
+<div>
+<div class="goal-label">DAILY GOAL · <button id="editHomeGoal" style="border:0;background:none;color:#079fc8;font-size:11px;font-weight:800;padding:0">EDIT ✎</button></div>
+<div class="goal-value"><span id="goalDisplay">2500</span> ml</div>
+</div>
+<div class="streak">🔥 <span id="streakDisplay">0 Day Streak</span></div>
+</div>
+<main class="main-content">
+<div class="progress-area">
+<div class="amount-line"><span class="amount" id="intakeDisplay">0</span><span class="unit">ml</span><span class="percent" id="percentDisplay">0%</span></div>
+<div class="greeting" id="greeting"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<div class="mascot-area" id="mascotArea">
+<svg class="mascot" id="mascot" viewBox="0 0 280 300">
+<defs><linearGradient id="bodyGreen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7e947"/><stop offset="1" stop-color="#55b928"/></linearGradient><linearGradient id="yellow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe56a"/><stop offset="1" stop-color="#f6a900"/></linearGradient></defs>
+<path d="M137 68C100 14 45 25 35 47C67 80 108 92 137 68Z" fill="#83d83a"/><path d="M139 67C173 14 224 26 240 48C208 80 168 91 139 67Z" fill="#55bf2d"/>
+<path d="M139 68L72 48M139 68L205 48" stroke="#65b82b" stroke-width="2" fill="none"/>
+<path d="M95 222L98 261Q99 278 116 278Q131 276 127 261L124 220" fill="url(#yellow)"/><path d="M163 222L171 256Q175 274 192 270Q207 266 200 251L184 217" fill="url(#yellow)"/>
+<ellipse cx="140" cy="183" rx="79" ry="77" fill="url(#bodyGreen)"/>
+<ellipse cx="66" cy="166" rx="19" ry="29" fill="#80d633" transform="rotate(-40 66 166)"/><ellipse cx="213" cy="157" rx="19" ry="29" fill="#80d633" transform="rotate(35 213 157)"/>
+<path d="M76 105Q138 49 206 105L214 126Q141 145 69 126Z" fill="url(#yellow)"/><path d="M67 122Q137 100 221 122Q226 133 208 137Q137 125 70 140Z" fill="#f5a800"/>
+<ellipse cx="108" cy="164" rx="11" ry="7" fill="#ff8291"/><ellipse cx="174" cy="164" rx="11" ry="7" fill="#ff8291"/>
+<path d="M119 148Q126 138 134 148M151 148Q159 138 167 148" stroke="#25351b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M129 159Q141 174 155 159" stroke="#4a761b" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M135 164Q142 177 151 164" fill="#f15a69"/>
+<path d="M82 179Q140 201 200 178L193 199Q148 223 94 197Z" fill="#ff6480"/>
+</svg>
+</div>
+<div class="bottom-actions">
+<button class="add-button" id="openAdd">💧 Add Water</button>
+<button class="undo-button" id="undoHome" disabled>↶ Undo last entry</button>
+</div>
+</main>
+</section>
+
+<section class="screen" id="stats">
+<h1 class="page-heading">Your Progress 📊</h1><p class="page-sub">Small sips, big improvements.</p>
+<div class="card"><div class="card-title">Last 7 Days</div><svg class="week-chart" id="weekChart" viewBox="0 0 320 165" preserveAspectRatio="none"></svg><div style="font-size:11px;color:#999">Your daily intake compared with each day's goal.</div></div>
+<div class="card"><div class="card-title">Today's Water Log</div><div id="todayLog"></div></div>
+</section>
+
+<section class="screen" id="settings">
+<h1 class="page-heading">Settings ⚙️</h1><p class="page-sub">Make Hydro yours.</p>
+<div class="profile-card"><div class="profile-top"><div class="avatar" id="profileAvatar">G</div><div style="min-width:0"><div class="profile-name" id="profileName">Guest</div><div class="profile-email" id="profileEmail">Guest account</div><div class="profile-tag" id="profileTag">GUEST MODE</div></div></div><div class="profile-actions"><button id="switchAccount">Switch Account</button><button id="signOutButton">Sign Out</button></div></div>
+<div class="card">
+<div class="card-title">Personalization</div>
+<div class="setting-row"><div class="setting-name">Your name</div></div>
+<input class="field" id="nameInput" maxlength="40">
+<div class="setting-row"><div class="setting-name">Daily water goal</div><div style="font-size:11px;color:#079fc8">500–8,000 ml</div></div>
+<input class="field" id="goalInput" type="number" min="500" max="8000" step="50">
+<div class="setting-row"><div class="setting-name">Quick-add presets</div></div>
+<input class="field" id="presetInput" placeholder="150, 250, 500">
+<button class="save-button" id="saveSettings">Save Changes</button>
+</div>
+
+<div class="card">
+<div class="card-title">Hydration Reminders 🔔</div>
+<div class="setting-row">
+<div><div class="setting-name">Enable reminders</div><div class="setting-desc">Get a notification to drink water.</div></div>
+<input class="toggle" id="reminderToggle" type="checkbox">
+</div>
+<div class="field-group" style="margin-top:15px">
+<label for="reminderInterval">Reminder interval</label>
+<select class="field" id="reminderInterval">
+<option value="30">Every 30 minutes</option>
+<option value="60">Every 1 hour</option>
+<option value="90">Every 1 hour 30 minutes</option>
+<option value="120">Every 2 hours</option>
+</select>
+</div>
+<div class="field-group">
+<label for="quietStart">Quiet hours start</label>
+<input class="field" id="quietStart" type="time" value="22:00">
+</div>
+<div class="field-group">
+<label for="quietEnd">Quiet hours end</label>
+<input class="field" id="quietEnd" type="time" value="07:00">
+</div>
+<button class="save-button" id="saveReminderSettings">Save Reminder Settings</button>
+<button class="secondary-button" id="enableNotifications">Allow Notifications</button>
+<button class="secondary-button" id="testNotification">Send Test Notification</button>
+<div class="setting-desc" id="notificationStatus" style="line-height:1.6;margin-top:12px">Notifications have not been enabled yet.</div>
+</div>
+
+<div class="card"><div class="card-title">App Preferences</div>
+<div class="setting-row"><div><div class="setting-name">Dark appearance</div><div class="setting-desc">Switch between light and dark</div></div><input class="toggle" id="darkToggle" type="checkbox"></div>
+<button class="secondary-button" id="resetToday">Reset Today's Intake</button>
+<button class="danger-button" id="resetAll">Reset My Tracker Data</button>
+</div>
+<div style="text-align:center;color:#aaa;font-size:11px;margin:10px 0 20px">HYDRO · Stay hydrated 💧</div>
+</section>
+</section>
+</div>
+
+<nav class="nav hidden" id="appNav">
+<button class="active" data-tab="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3L21 10.5V21H14V14H10V21H3Z"/></svg><small>Home</small></button>
+<button data-tab="stats" aria-label="Statistics"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 15H9V18H7ZM11 10H13V18H11ZM15 6H17V18H15Z" fill="white"/></svg><small>Stats</small></button>
+<button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13A7.5 7.5 0 0 0 19.4 11L21 9.7L19.5 7.1L17.5 7.8A7.5 7.5 0 0 0 15.8 6.8L15.5 4.7H12.5L12.2 6.8A7.5 7.5 0 0 0 10.5 7.8L8.5 7.1L7 9.7L8.6 11A7.5 7.5 0 0 0 8.6 13L7 14.3L8.5 16.9L10.5 16.2A7.5 7.5 0 0 0 12.2 17.2L12.5 19.3H15.5L15.8 17.2A7.5 7.5 0 0 0 17.5 16.2L19.5 16.9L21 14.3Z"/><circle cx="14" cy="12" r="2.7" fill="white"/></svg><small>Settings</small></button>
+</nav>
+
+<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Drink some water 💧</h2><p>Every sip brings you closer to your goal.</p><div class="presets" id="presets"></div><div class="custom-area"><label for="customAmount">Custom amount (ml)</label><div class="custom-line"><input class="field" id="customAmount" type="number" min="1" max="10000" placeholder="Enter amount"><button id="addCustom">Add</button></div></div><button class="close-modal" id="closeWater">Cancel</button></div></div>
+
+<div class="overlay" id="goalOverlay"><div class="drawer">
+<div class="handle"></div><h2>Set your daily goal 🎯</h2>
+<p>Choose a target that works for you. You can change it whenever you want.</p>
+<div class="presets" id="goalPresets">
+<button class="preset" data-goal="2000">💧<br>2,000 ml</button>
+<button class="preset" data-goal="2500">💧<br>2,500 ml</button>
+<button class="preset" data-goal="3000">💧<br>3,000 ml</button>
+<button class="preset" data-goal="3500">💧<br>3,500 ml</button>
+</div>
+<div class="custom-area"><label for="goalAdjustInput">Your custom goal (500–8,000 ml)</label>
+<div class="custom-line">
+<button type="button" id="goalMinus" style="border:0;border-radius:12px;background:#effaff;color:#079fc8;padding:0 17px;font-size:22px">−</button>
+<input class="field" id="goalAdjustInput" type="number" min="500" max="8000" step="50">
+<button type="button" id="goalPlus" style="border:0;border-radius:12px;background:#effaff;color:#079fc8;padding:0 17px;font-size:22px">+</button>
+</div>
+<input id="goalSlider" type="range" min="500" max="8000" step="50" style="width:100%;margin-top:18px;accent-color:#16b6dc">
+</div>
+<button class="save-button" id="saveNewGoal">Save My Goal</button>
+<button class="close-modal" id="closeGoal">Cancel</button>
+</div></div>
+
+<div class="overlay" id="forgotOverlay"><div class="drawer"><div class="handle"></div><h2>Reset your password 🔐</h2><p>Enter the email associated with your account.</p><form id="forgotForm"><div class="field-group"><label for="forgotEmail">Email address</label><input class="field" id="forgotEmail" type="email" placeholder="you@example.com" required></div><button class="primary" id="forgotSubmit" type="submit">Request Reset</button></form><div id="forgotResult" aria-live="polite"></div><button class="close-modal" id="closeForgot">Close</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const STORAGE={session:"hydro_session_v3",guest:"hydro_guest_data_v2",legacy:"hydro_tracker_v1"};
+const DEFAULT_DATA={
+name:"Friend",goal:2500,goalHistory:[],presets:[150,250,500],entries:[],
+reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
+};
+const FIREBASE_VERSION="13.5.1";
+const firebaseConfig={
+apiKey:"AIzaSyAl3pfJmXv1DPrdAsopL3CEyARzo-m5wjo",
+authDomain:"hydro-23ada.firebaseapp.com",
+projectId:"hydro-23ada",
+storageBucket:"hydro-23ada.firebasestorage.app",
+messagingSenderId:"966981301384",
+appId:"1:966981301384:web:3cf629956300099e5c1b3d"
+};
+let currentUser=null,data=structuredCloneSafe(DEFAULT_DATA),toastTimer=null,lastGoalChange=null;
+
+function structuredCloneSafe(v){return JSON.parse(JSON.stringify(v))}
+function dateKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
+function validGoal(n){return Number.isInteger(n)&&n>=500&&n<=8000}
+function cleanData(source){
+source=source&&typeof source==="object"?source:{};
+let goal=validGoal(source.goal)?source.goal:2500;
+let history=Array.isArray(source.goalHistory)?source.goalHistory.filter(x=>x&&typeof x.date==="string"&&validGoal(x.goal)).sort((a,b)=>a.date.localeCompare(b.date)):[];
+if(!history.length)history=[{date:"0000-01-01",goal}];
+let interval=[30,60,90,120].includes(Number(source.reminderInterval))?Number(source.reminderInterval):60;
+let validTime=v=>typeof v==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+return{
+name:typeof source.name==="string"?source.name:"Friend",
+goal,goalHistory:history,
+presets:Array.isArray(source.presets)?source.presets.filter(n=>Number.isInteger(n)&&n>0&&n<=10000).slice(0,6):[150,250,500],
+entries:Array.isArray(source.entries)?source.entries.filter(e=>e&&typeof e.date==="string"&&Number.isFinite(e.ml)&&e.ml>0&&Number.isFinite(e.time)&&(typeof e.id==="string"||typeof e.id==="number")):[],
+reminder:!!source.reminder,dark:!!source.dark,
+reminderInterval:interval,
+quietStart:validTime(source.quietStart)?source.quietStart:"22:00",
+quietEnd:validTime(source.quietEnd)?source.quietEnd:"07:00",
+lastReminder:Number.isFinite(source.lastReminder)?source.lastReminder:0
+}
+}
+function dataKey(id){return "hydro_data_"+id}
+function saveAccountData(id,value){localStorage.setItem(id==="guest"?STORAGE.guest:dataKey(id),JSON.stringify(cleanData(value)))}
+function saveData(){
+if(!currentUser)return;
+if(currentUser.type==="guest")saveAccountData("guest",data);
+else cloudSave()
+}
+function loadAccountData(id){
+try{
+let raw=localStorage.getItem(id==="guest"?STORAGE.guest:dataKey(id));
+if(raw)return cleanData(JSON.parse(raw));
+if(id==="guest"){
+let legacy=localStorage.getItem(STORAGE.legacy);
+if(legacy){let migrated=cleanData(JSON.parse(legacy));saveAccountData(id,migrated);return migrated}
+}
+}catch(e){}
+return structuredCloneSafe(DEFAULT_DATA)
+}
+function goalForDate(day){
+let history=data.goalHistory||[];
+let selected=history.filter(x=>x.date<=day).pop();
+return selected?selected.goal:data.goal
+}
+
+/* FIREBASE: accounts and cloud storage */
+let fb=null,fbLoading=null,stopSync=null,synced=null,pendingProfile=null;
+function loadFirebase(){
+if(fb)return Promise.resolve(fb);
+if(!fbLoading)fbLoading=(async()=>{
+const base="https://www.gstatic.com/firebasejs/"+FIREBASE_VERSION+"/";
+const[appLib,authLib,dbLib]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+const app=appLib.initializeApp(firebaseConfig),auth=authLib.getAuth(app);
+let db;
+try{db=dbLib.initializeFirestore(app,{localCache:dbLib.persistentLocalCache({tabManager:dbLib.persistentMultipleTabManager()})})}
+catch(e){db=dbLib.getFirestore(app)}
+fb={...authLib,...dbLib,auth,db};
+fb.onAuthStateChanged(auth,handleAuthChange);
+return fb
+})().catch(e=>{fbLoading=null;throw Error("Could not connect. Check your internet, then reload the page.")});
+return fbLoading
+}
+function friendlyError(err){
+const messages={
+"auth/email-already-in-use":"That email already has an account. Try signing in.",
+"auth/invalid-credential":"Wrong email or password.",
+"auth/invalid-email":"Please enter a valid email address.",
+"auth/too-many-requests":"Too many attempts. Please wait a little and try again.",
+"auth/network-request-failed":"No internet connection. Please try again.",
+"auth/operation-not-allowed":"Email sign in is not turned on in Firebase."
+};
+return messages[err.code]||err.message||"Something went wrong. Please try again."
+}
+function stopCloud(){if(stopSync)stopSync();stopSync=null;synced=null}
+function handleAuthChange(user){
+if(localStorage.getItem(STORAGE.session)==="guest")return;
+stopCloud();
+if(!user){if(currentUser){data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}return}
+const ref=fb.doc(fb.db,"users",user.uid);
+showAuthMessage("Loading your records...","success");
+stopSync=fb.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+if(!snap.exists()){
+if(snap.metadata.fromCache)return;
+const profile=pendingProfile||{name:user.displayName||"Friend",goal:2500};
+const initial=cleanData({name:profile.name,goal:profile.goal});
+fb.setDoc(ref,{...initial,entries:{}}).catch(syncFailed);
+return
+}
+const remote=snap.data();
+const next=cleanData({...remote,entries:Object.values(remote.entries||{})});
+next.lastReminder=Number(localStorage.getItem("hydro_last_reminder_"+user.uid))||0;
+const changed=!synced||JSON.stringify(cloudShape(next))!==JSON.stringify(synced);
+synced=cloudShape(next);
+const first=!currentUser||currentUser.id!==user.uid;
+if(!first&&!changed)return;
+data=next;pendingProfile=null;
+const account={type:"account",id:user.uid,name:data.name,email:user.email};
+if(first){showAuthMessage("");activateUser(account)}
+else{currentUser=account;applyTheme();renderHome();renderStats();if(!document.getElementById("settings").contains(document.activeElement))renderSettings()}
+},syncFailed)
+}
+function syncFailed(){
+const message="Could not sync your records. Check your internet and try again.";
+if(currentUser)showToast("Could not sync your records");else showAuthMessage(message)
+}
+function cloudShape(value){
+const{lastReminder,entries,...rest}=cleanData(value);
+const map={};[...entries].sort((a,b)=>a.time-b.time).forEach(e=>map[e.id]={id:e.id,date:e.date,time:e.time,ml:e.ml});
+return{...rest,entries:map}
+}
+/* Sends only what changed, so two devices do not erase each other's drinks. */
+function cloudSave(){
+localStorage.setItem("hydro_last_reminder_"+currentUser.id,String(data.lastReminder||0));
+if(!synced)return;
+const next=cloudShape(data),patch={},entries={};
+Object.keys(next).forEach(k=>{if(k!=="entries"&&JSON.stringify(next[k])!==JSON.stringify(synced[k]))patch[k]=next[k]});
+Object.keys(next.entries).forEach(id=>{if(!synced.entries[id])entries[id]=next.entries[id]});
+Object.keys(synced.entries).forEach(id=>{if(!next.entries[id])entries[id]=fb.deleteField()});
+if(Object.keys(entries).length)patch.entries=entries;
+if(!Object.keys(patch).length)return;
+synced=next;
+fb.setDoc(fb.doc(fb.db,"users",currentUser.id),patch,{merge:true}).catch(syncFailed)
+}
+const authService={
+async setRemember(remember){
+const f=await loadFirebase();
+localStorage.removeItem(STORAGE.session);sessionStorage.removeItem(STORAGE.session);
+await f.setPersistence(f.auth,remember?f.browserLocalPersistence:f.browserSessionPersistence);
+return f
+},
+async signUp({name,email,password,goal}){
+const f=await this.setRemember(document.getElementById("rememberMe").checked);
+pendingProfile={name:name.trim(),goal};
+const result=await f.createUserWithEmailAndPassword(f.auth,email.trim(),password);
+f.updateProfile(result.user,{displayName:name.trim()}).catch(()=>{})
+},
+async signIn({email,password,remember}){
+pendingProfile=null;
+const f=await this.setRemember(remember);
+await f.signInWithEmailAndPassword(f.auth,email.trim(),password)
+},
+continueAsGuest(){stopCloud();if(fb&&fb.auth.currentUser)fb.signOut(fb.auth);localStorage.setItem(STORAGE.session,"guest");return{type:"guest",id:"guest"}},
+signOut(){stopCloud();localStorage.removeItem(STORAGE.session);if(fb)fb.signOut(fb.auth).catch(()=>{})},
+async requestPasswordReset(email){
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))throw Error("Enter a valid email address.");
+const f=await loadFirebase();
+await f.sendPasswordResetEmail(f.auth,email.trim());
+return{message:"If that email has an account, a reset link is on its way. Check your spam folder too."}
+}
+};
+function passwordRules(p){return p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[0-9]/.test(p)}
+
+function activateUser(user){
+currentUser=user;
+if(user.type==="guest")data=loadAccountData("guest");
+document.getElementById("authScreen").classList.add("hidden");
+document.getElementById("appScreen").classList.remove("hidden");
+document.getElementById("appNav").classList.remove("hidden");
+applyTheme();renderAll();switchTab("home");updateNotificationStatus()
+}
+function showAuth(mode="signin",message=""){
+currentUser=null;
+document.body.classList.remove("dark");
+document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show"));
+document.getElementById("appScreen").classList.add("hidden");
+document.getElementById("appNav").classList.add("hidden");
+document.getElementById("authScreen").classList.remove("hidden");
+signInForm.classList.toggle("hidden",mode!=="signin");
+signUpForm.classList.toggle("hidden",mode!=="signup");
+document.getElementById("signInTab").classList.toggle("active",mode==="signin");
+document.getElementById("signUpTab").classList.toggle("active",mode==="signup");
+document.getElementById("authHeading").textContent=mode==="signin"?"Welcome back 💧":"Create your account 🌱";
+document.getElementById("authSubtitle").textContent=mode==="signin"?"Your hydration journey is waiting for you.":"A healthier routine starts with one small step.";
+showAuthMessage(message)
+}
+function showAuthMessage(message,type="error"){
+let box=document.getElementById("authMessage");box.replaceChildren();
+if(!message)return;
+let div=document.createElement("div");div.className=type==="success"?"auth-success":"auth-error";div.textContent=message;box.appendChild(div)
+}
+function setLoading(button,loading,text){
+if(loading){button.dataset.originalText=button.textContent;button.textContent=text||"Please wait...";button.disabled=true}
+else{button.textContent=button.dataset.originalText||button.textContent;button.disabled=false}
+}
+const authScreen=document.getElementById("authScreen"),signInForm=document.getElementById("signInForm"),signUpForm=document.getElementById("signUpForm");
+document.getElementById("signInTab").onclick=()=>showAuth("signin");
+document.getElementById("signUpTab").onclick=()=>showAuth("signup");
+document.querySelectorAll(".show-password").forEach(b=>b.onclick=()=>{
+let input=document.getElementById(b.dataset.target),visible=input.type==="password";
+input.type=visible?"text":"password";b.textContent=visible?"Hide":"Show"
+});
+signInForm.addEventListener("submit",async e=>{
+e.preventDefault();let button=document.getElementById("loginButton"),email=document.getElementById("loginEmail").value,password=document.getElementById("loginPassword").value;
+if(!email||!password){showAuthMessage("Please enter your email and password.");return}
+setLoading(button,true,"Signing in...");
+try{await authService.signIn({email,password,remember:document.getElementById("rememberMe").checked})}
+catch(err){showAuthMessage(friendlyError(err))}
+finally{setLoading(button,false)}
+});
+signUpForm.addEventListener("submit",async e=>{
+e.preventDefault();let button=document.getElementById("registerButton");
+let name=document.getElementById("registerName").value,email=document.getElementById("registerEmail").value,password=document.getElementById("registerPassword").value,confirm=document.getElementById("confirmPassword").value,goal=Number(document.getElementById("registerGoal").value);
+if(!name.trim()||!email.trim()||!password||!confirm){showAuthMessage("Please complete all required fields.");return}
+if(!validGoal(goal)){showAuthMessage("Choose a goal between 500 and 8,000 ml.");return}
+if(!passwordRules(password)){showAuthMessage("Use at least 8 characters, including uppercase, lowercase and a number.");return}
+if(password!==confirm){showAuthMessage("Your passwords do not match.");return}
+setLoading(button,true,"Creating account...");
+if(name.trim().length<2){showAuthMessage("Please enter a name with at least 2 characters.");setLoading(button,false);return}
+try{await authService.signUp({name,email,password,goal})}
+catch(err){showAuthMessage(friendlyError(err))}
+finally{setLoading(button,false)}
+});
+document.getElementById("guestButton").onclick=()=>{activateUser(authService.continueAsGuest());showToast("Welcome to Hydro!")};
+
+const forgotOverlay=document.getElementById("forgotOverlay");
+document.getElementById("forgotButton").onclick=()=>{document.getElementById("forgotEmail").value=document.getElementById("loginEmail").value;document.getElementById("forgotResult").replaceChildren();forgotOverlay.classList.add("show")};
+document.getElementById("closeForgot").onclick=()=>forgotOverlay.classList.remove("show");
+document.getElementById("forgotForm").addEventListener("submit",async e=>{
+e.preventDefault();let b=document.getElementById("forgotSubmit");setLoading(b,true,"Requesting...");
+try{let r=await authService.requestPasswordReset(document.getElementById("forgotEmail").value);let d=document.createElement("div");d.className="auth-success";d.textContent=r.message;document.getElementById("forgotResult").replaceChildren(d)}
+catch(err){let d=document.createElement("div");d.className="auth-error";d.textContent=friendlyError(err);document.getElementById("forgotResult").replaceChildren(d)}
+finally{setLoading(b,false)}
+});
+
+function todayEntries(){return data.entries.filter(e=>e.date===dateKey())}
+function todayTotal(){return todayEntries().reduce((s,e)=>s+e.ml,0)}
+function streakCount(){
+let days=new Set(),byDate={};
+data.entries.forEach(e=>byDate[e.date]=(byDate[e.date]||0)+e.ml);
+Object.keys(byDate).forEach(day=>{if(byDate[day]>=goalForDate(day))days.add(day)});
+let count=0,cursor=new Date();
+if(!days.has(dateKey(cursor)))cursor.setDate(cursor.getDate()-1);
+while(days.has(dateKey(cursor))){count++;cursor.setDate(cursor.getDate()-1)}
+return count
+}
+function renderHome(){
+let total=todayTotal(),percent=Math.round(total/data.goal*100);
+document.getElementById("goalDisplay").textContent=data.goal.toLocaleString();
+document.getElementById("intakeDisplay").textContent=total.toLocaleString();
+document.getElementById("percentDisplay").textContent=percent+"%";
+document.getElementById("progressFill").style.width=Math.min(percent,100)+"%";
+document.getElementById("streakDisplay").textContent=streakCount()+" Day Streak";
+document.getElementById("greeting").textContent=total>=data.goal?`Amazing work, ${data.name}! Goal completed 🎉`:total>0?`You're doing great, ${data.name}!`:`Let's get hydrated today, ${data.name}!`;
+document.getElementById("undoHome").disabled=todayEntries().length===0
+}
+
+const waterOverlay=document.getElementById("waterOverlay");
+function openWater(){renderPresets();waterOverlay.classList.add("show")}
+function closeWater(){waterOverlay.classList.remove("show")}
+document.getElementById("openAdd").onclick=openWater;
+document.getElementById("closeWater").onclick=closeWater;
+waterOverlay.addEventListener("click",e=>{if(e.target===waterOverlay)closeWater()});
+function renderPresets(){
+let c=document.getElementById("presets");c.replaceChildren();
+data.presets.forEach(amount=>{let b=document.createElement("button");b.className="preset";b.textContent="💧 +"+amount+" ml";b.onclick=()=>addWater(amount);c.appendChild(b)})
+}
+function addWater(amount){
+amount=Math.floor(Number(amount));
+if(!Number.isFinite(amount)||amount<=0||amount>10000){showToast("Enter a valid amount");return}
+data.entries.push({id:crypto.randomUUID(),date:dateKey(),time:Date.now(),ml:amount});
+saveData();closeWater();renderAll();celebrate();showToast("+"+amount+" ml added! 💧")
+}
+document.getElementById("addCustom").onclick=()=>{let i=document.getElementById("customAmount");addWater(i.value);i.value=""};
+document.getElementById("customAmount").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addCustom").click()});
+function celebrate(){
+let m=document.getElementById("mascot");m.classList.remove("happy");void m.offsetWidth;m.classList.add("happy");
+let drop=document.createElement("div");drop.textContent="💧";drop.style.cssText="position:absolute;left:50%;top:40%;font-size:25px;animation:float 1s ease";
+document.getElementById("mascotArea").appendChild(drop);setTimeout(()=>drop.remove(),1000)
+}
+function undoLast(){
+let entries=todayEntries();if(!entries.length)return;
+let last=entries.reduce((a,b)=>a.time>b.time?a:b);
+data.entries=data.entries.filter(e=>e.id!==last.id);saveData();renderAll();showToast(last.ml+" ml entry undone")
+}
+document.getElementById("undoHome").onclick=undoLast;
+
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function switchTab(tab){
+document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===tab));
+document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+if(tab==="stats")renderStats();if(tab==="settings")renderSettings()
+}
+
+function renderStats(){renderChart();renderLog()}
+function renderChart(){
+let chart=document.getElementById("weekChart");chart.replaceChildren();let NS="http://www.w3.org/2000/svg",days=[];
+for(let i=6;i>=0;i--){
+let d=new Date();d.setDate(d.getDate()-i);let key=dateKey(d);
+let total=data.entries.filter(e=>e.date===key).reduce((s,e)=>s+e.ml,0);
+days.push({label:d.toLocaleDateString("en-US",{weekday:"short"}),total,today:i===0,goal:goalForDate(key)})
+}
+let maxValue=Math.max(...days.map(d=>Math.max(d.total,d.goal)),1),chartMax=Math.max(1400,maxValue*1.15),h=112;
+let avgGoal=days.reduce((s,d)=>s+d.goal,0)/days.length,goalY=10+h*(1-avgGoal/chartMax);
+let line=document.createElementNS(NS,"line");line.setAttribute("x1","8");line.setAttribute("x2","312");line.setAttribute("y1",goalY);line.setAttribute("y2",goalY);line.setAttribute("class","chart-goal");chart.appendChild(line);
+days.forEach((day,i)=>{
+let x=17+i*44,height=Math.min(h,day.total/chartMax*h),y=10+h-height;
+let rect=document.createElementNS(NS,"rect");rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",24);rect.setAttribute("height",Math.max(2,height));rect.setAttribute("rx",7);rect.setAttribute("class","chart-bar"+(day.today?" today":""));chart.appendChild(rect);
+let text=document.createElementNS(NS,"text");text.setAttribute("x",x+12);text.setAttribute("y",146);text.setAttribute("text-anchor","middle");text.setAttribute("class","chart-label");text.textContent=day.label;chart.appendChild(text)
+})
+}
+function renderLog(){
+let c=document.getElementById("todayLog");c.replaceChildren();let entries=[...todayEntries()].sort((a,b)=>b.time-a.time);
+if(!entries.length){let empty=document.createElement("div");empty.className="empty";empty.textContent="💧 No water logged yet today.";c.appendChild(empty);return}
+entries.forEach(entry=>{
+let row=document.createElement("div");row.className="log-row";
+let left=document.createElement("div");left.className="log-left";
+let icon=document.createElement("div");icon.className="log-icon";icon.textContent="💧";
+let info=document.createElement("div"),name=document.createElement("div"),time=document.createElement("div");
+name.className="log-name";name.textContent="Water";time.className="log-time";time.textContent=new Date(entry.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+info.append(name,time);left.append(icon,info);
+let right=document.createElement("div");right.style.cssText="display:flex;align-items:center";
+let amount=document.createElement("span");amount.className="log-amount";amount.textContent="+"+entry.ml+" ml";
+let remove=document.createElement("button");remove.className="delete-entry";remove.textContent="×";remove.setAttribute("aria-label","Delete entry");
+remove.onclick=()=>{data.entries=data.entries.filter(e=>e.id!==entry.id);saveData();renderAll();showToast("Entry deleted")};
+right.append(amount,remove);row.append(left,right);c.appendChild(row)
+})
+}
+
+function renderSettings(){
+let guest=currentUser?.type==="guest",name=guest?"Guest":currentUser.name,email=guest?"Guest data stored on this device":currentUser.email;
+document.getElementById("profileName").textContent=name;document.getElementById("profileEmail").textContent=email;
+document.getElementById("profileAvatar").textContent=name.charAt(0).toUpperCase();
+document.getElementById("profileTag").textContent=guest?"GUEST MODE":"SYNCED ACCOUNT";
+document.getElementById("nameInput").value=data.name;document.getElementById("goalInput").value=data.goal;
+document.getElementById("presetInput").value=data.presets.join(", ");
+document.getElementById("reminderToggle").checked=data.reminder;
+document.getElementById("reminderInterval").value=String(data.reminderInterval);
+document.getElementById("quietStart").value=data.quietStart;
+document.getElementById("quietEnd").value=data.quietEnd;
+document.getElementById("darkToggle").checked=data.dark;
+updateNotificationStatus()
+}
+document.getElementById("saveSettings").onclick=()=>{
+let name=document.getElementById("nameInput").value.trim(),goal=Number(document.getElementById("goalInput").value);
+let presets=document.getElementById("presetInput").value.split(",").map(v=>Math.floor(Number(v.trim()))).filter(v=>Number.isFinite(v)&&v>0&&v<=10000).slice(0,6);
+if(name.length<2){showToast("Enter a valid name");return}
+if(!validGoal(goal)){showToast("Goal must be between 500 and 8,000 ml");return}
+if(!presets.length){showToast("Add at least one quick-add amount");return}
+data.name=name;
+if(goal!==data.goal)changeGoal(goal,false);
+data.presets=presets;
+if(currentUser.type==="account")currentUser.name=name;
+saveData();renderAll();showToast("Settings saved successfully ✓")
+};
+document.getElementById("darkToggle").onchange=e=>{data.dark=e.target.checked;saveData();applyTheme()};
+function applyTheme(){document.body.classList.toggle("dark",!!data.dark)}
+document.getElementById("resetToday").onclick=()=>{
+if(!confirm("Reset all water entries for today?"))return;
+data.entries=data.entries.filter(e=>e.date!==dateKey());saveData();renderAll();showToast("Today's intake reset")
+};
+document.getElementById("resetAll").onclick=()=>{
+if(!confirm("Delete all tracker data for this account?"))return;
+let keepName=data.name;data={...structuredCloneSafe(DEFAULT_DATA),name:keepName,goalHistory:[{date:"0000-01-01",goal:2500}]};
+saveData();applyTheme();renderAll();showToast("Your tracker data has been reset")
+};
+
+function changeGoal(goal,showMessage=true){
+if(!validGoal(goal))return false;
+if(goal===data.goal)return true;
+let today=dateKey();
+if(!Array.isArray(data.goalHistory))data.goalHistory=[];
+data.goalHistory=data.goalHistory.filter(x=>x.date!==today);
+data.goalHistory.push({date:today,goal});
+data.goalHistory.sort((a,b)=>a.date.localeCompare(b.date));
+data.goal=goal;saveData();renderAll();
+if(showMessage)showToast("Daily goal updated to "+goal.toLocaleString()+" ml 🎯");
+return true
+}
+const goalOverlay=document.getElementById("goalOverlay"),goalAdjustInput=document.getElementById("goalAdjustInput"),goalSlider=document.getElementById("goalSlider");
+function openGoalEditor(){goalAdjustInput.value=data.goal;goalSlider.value=data.goal;updateGoalPresetStyles();goalOverlay.classList.add("show")}
+function closeGoalEditor(){goalOverlay.classList.remove("show")}
+function updateGoalControls(value){
+let n=Number(value);if(!Number.isFinite(n))return;
+goalAdjustInput.value=n;goalSlider.value=Math.max(500,Math.min(8000,n));updateGoalPresetStyles()
+}
+function updateGoalPresetStyles(){
+document.querySelectorAll("[data-goal]").forEach(b=>b.classList.toggle("selected",Number(b.dataset.goal)===Number(goalAdjustInput.value)))
+}
+document.getElementById("editHomeGoal").onclick=openGoalEditor;
+document.getElementById("closeGoal").onclick=closeGoalEditor;
+goalOverlay.addEventListener("click",e=>{if(e.target===goalOverlay)closeGoalEditor()});
+goalAdjustInput.addEventListener("input",()=>{let n=Number(goalAdjustInput.value);if(n>=500&&n<=8000)goalSlider.value=n;updateGoalPresetStyles()});
+goalSlider.addEventListener("input",()=>updateGoalControls(goalSlider.value));
+document.getElementById("goalMinus").onclick=()=>updateGoalControls(Math.max(500,Number(goalAdjustInput.value||data.goal)-50));
+document.getElementById("goalPlus").onclick=()=>updateGoalControls(Math.min(8000,Number(goalAdjustInput.value||data.goal)+50));
+document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>updateGoalControls(b.dataset.goal));
+document.getElementById("saveNewGoal").onclick=()=>{
+let goal=Number(goalAdjustInput.value);
+if(!validGoal(goal)){showToast("Choose a goal between 500 and 8,000 ml");return}
+if(goal<=1000||goal>=7000){
+if(!confirm("You've selected "+goal.toLocaleString()+" ml. Are you sure you want this as your daily goal?"))return
+}
+if(goal!==data.goal){
+lastGoalChange={goal:data.goal,history:structuredCloneSafe(data.goalHistory)};
+changeGoal(goal,false);
+showToast("Your daily goal is now "+goal.toLocaleString()+" ml 🎯")
+}else showToast("Your goal is unchanged");
+closeGoalEditor()
+};
+
+function leaveAccount(){
+saveData();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("You have signed out")
+}
+document.getElementById("signOutButton").onclick=()=>{if(confirm("Sign out of Hydro?"))leaveAccount()};
+document.getElementById("switchAccount").onclick=()=>{if(confirm("Switch accounts? Your current data will be saved.")){saveData();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}};
+
+/* HYDRO NOTIFICATION SYSTEM */
+function notificationSupported(){
+return "Notification" in window;
+}
+async function requestNotificationPermission(){
+if(!notificationSupported()){
+showToast("This browser does not support notifications.");
+updateNotificationStatus();
+return false;
+}
+try{
+let permission=Notification.permission;
+if(permission==="default")permission=await Notification.requestPermission();
+if(permission!=="granted"){
+showToast("Notifications were not allowed. Check browser settings.");
+updateNotificationStatus();
+return false;
+}
+updateNotificationStatus();
+showToast("Notifications are enabled 🔔");
+return true;
+}catch(error){
+showToast("Could not enable notifications in this browser.");
+updateNotificationStatus();
+return false;
+}
+}
+function updateNotificationStatus(){
+let el=document.getElementById("notificationStatus");
+if(!el)return;
+if(!notificationSupported()){
+el.textContent="This browser does not support web notifications.";
+return;
+}
+if(Notification.permission==="granted"){
+el.textContent=data.reminder
+?"Notifications are allowed. Reminders run while Hydro is open."
+:"Notifications are allowed. Turn on reminders to start.";
+}else if(Notification.permission==="denied"){
+el.textContent="Notifications are blocked by your browser. Change the permission in your browser or device settings.";
+}else{
+el.textContent="Allow notifications first. Hydro will ask for permission when you tap the button.";
+}
+}
+function timeToMinutes(value){
+let parts=value.split(":").map(Number);
+return parts[0]*60+parts[1];
+}
+function isQuietTime(now=new Date()){
+let start=timeToMinutes(data.quietStart||"22:00");
+let end=timeToMinutes(data.quietEnd||"07:00");
+let current=now.getHours()*60+now.getMinutes();
+if(start===end)return false;
+if(start>end)return current>=start||current<end;
+return current>=start&&current<end;
+}
+function sendHydroNotification(title,body){
+if(!notificationSupported()||Notification.permission!=="granted")return false;
+try{
+let notification=new Notification(title,{
+body,
+tag:"hydro-water-reminder",
+renotify:false
+});
+notification.onclick=()=>{
+window.focus();
+notification.close();
+};
+return true;
+}catch(error){
+return false;
+}
+}
+async function testHydroNotification(){
+if(!notificationSupported()){
+showToast("Notifications are not supported here.");
+return;
+}
+if(Notification.permission!=="granted"){
+let allowed=await requestNotificationPermission();
+if(!allowed)return;
+}
+let sent=sendHydroNotification("Hydro says hello 💧","Time for a refreshing drink of water!");
+if(sent)showToast("Test notification sent!");
+else showToast("This browser could not display the notification.");
+}
+function checkHydrationReminder(){
+if(!currentUser||!data.reminder)return;
+if(!notificationSupported()||Notification.permission!=="granted")return;
+if(isQuietTime())return;
+let interval=(Number(data.reminderInterval)||60)*60*1000;
+let now=Date.now();
+if(!data.lastReminder){
+data.lastReminder=now;
+saveData();
+return;
+}
+if(now-data.lastReminder<interval)return;
+let sent=sendHydroNotification("Time to hydrate! 💧","Take a water break and keep your Hydro streak going.");
+if(sent){
+data.lastReminder=now;
+saveData();
+}
+}
+document.getElementById("enableNotifications").onclick=requestNotificationPermission;
+document.getElementById("testNotification").onclick=testHydroNotification;
+document.getElementById("saveReminderSettings").onclick=()=>{
+let interval=Number(document.getElementById("reminderInterval").value);
+let start=document.getElementById("quietStart").value;
+let end=document.getElementById("quietEnd").value;
+if(![30,60,90,120].includes(interval)){showToast("Choose a valid reminder interval.");return}
+if(!start||!end){showToast("Choose both quiet-hour times.");return}
+data.reminderInterval=interval;
+data.quietStart=start;
+data.quietEnd=end;
+saveData();
+showToast("Reminder settings saved ✓");
+};
+document.getElementById("reminderToggle").onchange=async e=>{
+let enabled=e.target.checked;
+if(enabled){
+if(!notificationSupported()){
+e.target.checked=false;
+showToast("This browser does not support notifications.");
+return;
+}
+let allowed=await requestNotificationPermission();
+if(!allowed){
+e.target.checked=false;
+data.reminder=false;
+saveData();
+return;
+}
+data.reminder=true;
+data.lastReminder=Date.now();
+saveData();
+showToast("Water reminders enabled 🔔");
+}else{
+data.reminder=false;
+saveData();
+showToast("Water reminders paused");
+}
+updateNotificationStatus();
+};
+setInterval(checkHydrationReminder,30000);
+let shownDay=dateKey();
+function refreshIfNewDay(){if(currentUser&&shownDay!==dateKey()){shownDay=dateKey();renderAll()}}
+setInterval(refreshIfNewDay,30000);
+document.addEventListener("visibilitychange",refreshIfNewDay);
+document.addEventListener("visibilitychange",()=>{
+if(document.visibilityState==="visible")checkHydrationReminder();
+});
+
+function showToast(message){
+let t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)
+}
+function renderAll(){renderHome();renderStats();renderSettings()}
+function initialize(){
+if(localStorage.getItem(STORAGE.session)==="guest")activateUser({type:"guest",id:"guest"});
+else showAuth("signin");
+loadFirebase().catch(err=>{if(!currentUser)showAuthMessage(err.message)})
+}
+initialize();
+</script>
+</body>
+</html>
