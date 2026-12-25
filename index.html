@@ -95,7 +95,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 .save-button,.secondary-button,.danger-button{border:0;border-radius:13px;padding:13px 17px;font-weight:750;width:100%;margin-top:10px}
 .save-button{background:var(--blue);color:white}.secondary-button{background:#effaff;color:#079fc8}.danger-button{background:#fff1f1;color:#d75c5c}
 .toggle{appearance:none;width:43px;height:25px;border-radius:20px;background:#ddd;position:relative;cursor:pointer;flex-shrink:0}
-.toggle:checked{background:#22b9dc}.toggle:after{content:"";position:absolute;width:19px;height:19px;background:white;border-radius:50%;left:3px;top:3px;transition:.2s}
+.toggle:checked{background:#22b9dc}.toggle:checked:after{left:21px}.toggle:after{content:"";position:absolute;width:19px;height:19px;background:white;border-radius:50%;left:3px;top:3px;transition:.2s}
 .empty{text-align:center;color:#aaa;padding:25px 5px;font-size:13px}
 .profile-card{background:linear-gradient(135deg,#eafaff,#f7fdff);border:1px solid #d9f4fb;border-radius:21px;padding:17px;margin-bottom:15px}
 .profile-top{display:flex;align-items:center;gap:12px}
@@ -366,14 +366,15 @@ body.dark .field{color:var(--ink)}
 <ellipse cx="66" cy="166" rx="19" ry="29" fill="#80d633" transform="rotate(-40 66 166)"/><ellipse cx="213" cy="157" rx="19" ry="29" fill="#80d633" transform="rotate(35 213 157)"/>
 <path d="M76 105Q138 49 206 105L214 126Q141 145 69 126Z" fill="url(#yellow)"/><path d="M67 122Q137 100 221 122Q226 133 208 137Q137 125 70 140Z" fill="#f5a800"/>
 <ellipse cx="108" cy="164" rx="11" ry="7" fill="#ff8291"/><ellipse cx="174" cy="164" rx="11" ry="7" fill="#ff8291"/>
-<path d="M119 148Q126 138 134 148M151 148Q159 138 167 148" stroke="#25351b" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g id="faceHappy"><path d="M119 148Q126 138 134 148M151 148Q159 138 167 148" stroke="#25351b" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path d="M129 159Q141 174 155 159" stroke="#4a761b" stroke-width="3" fill="none" stroke-linecap="round"/>
 <path d="M135 164Q142 177 151 164" fill="#f15a69"/>
-<path d="M82 179Q140 201 200 178L193 199Q148 223 94 197Z" fill="#ff6480"/>
-</svg>
+</g><g id="faceThirsty" class="hidden"><circle cx="126" cy="146" r="5" fill="#25351b"/><circle cx="159" cy="146" r="5" fill="#25351b"/><path d="M115 136L133 131M152 131L170 136" stroke="#25351b" stroke-width="3" stroke-linecap="round"/><path d="M129 172Q142 158 155 172" stroke="#4a761b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M197 135Q209 152 197 159Q185 152 197 135Z" fill="#5fd0ee"/></g><path d="M82 179Q140 201 200 178L193 199Q148 223 94 197Z" fill="#ff6480"/>
+<g id="faceParty" class="hidden" font-size="30"><text x="20" y="110">✨</text><text x="235" y="100">🎉</text><text x="240" y="230">⭐</text></g></svg>
 </div>
 <div class="bottom-actions">
 <button class="add-button" id="openAdd">💧 Add Water</button>
+<button class="undo-button" id="openPlanHome" style="color:#079fc8;font-weight:750">✨ My water plan</button>
 <button class="undo-button" id="undoHome" disabled>↶ Undo last entry</button>
 </div>
 </main>
@@ -383,6 +384,14 @@ body.dark .field{color:var(--ink)}
 <h1 class="page-heading">Your Progress 📊</h1><p class="page-sub">Small sips, big improvements.</p>
 <div class="card"><div class="card-title">Last 7 Days</div><svg class="week-chart" id="weekChart" viewBox="0 0 320 165" preserveAspectRatio="none"></svg><div style="font-size:11px;color:#999">Your daily intake compared with each day's goal.</div></div>
 <div class="card"><div class="card-title">Today's Water Log</div><div id="todayLog"></div></div>
+<div class="card"><div class="card-title">Badges 🏅</div><div id="badges" class="presets"></div></div>
+<div class="card"><div class="card-title">Friends Leaderboard 🏆</div>
+<div id="friendsGuest" class="setting-desc">Create an account to compete with friends.</div>
+<div id="friendsBox">
+<div class="setting-row"><div><div class="setting-name">Share my streak</div><div class="setting-desc">Anyone with your code can see your name and streak.</div></div><input class="toggle" id="shareToggle" type="checkbox"></div>
+<button class="secondary-button" id="copyCode">Copy my friend code</button>
+<div class="custom-line" style="margin:12px 0"><input class="field" id="friendCode" placeholder="Paste a friend's code"><button class="save-button" id="addFriend" style="width:auto;margin:0">Add</button></div>
+<div id="leaderboard"></div></div></div>
 </section>
 
 <section class="screen" id="settings">
@@ -397,6 +406,7 @@ body.dark .field{color:var(--ink)}
 <div class="setting-row"><div class="setting-name">Quick-add presets</div></div>
 <input class="field" id="presetInput" placeholder="150, 250, 500">
 <button class="save-button" id="saveSettings">Save Changes</button>
+<button class="secondary-button" id="openPlanSettings">✨ My water plan</button>
 </div>
 
 <div class="card">
@@ -468,6 +478,14 @@ body.dark .field{color:var(--ink)}
 </div></div>
 
 <div class="overlay" id="forgotOverlay"><div class="drawer"><div class="handle"></div><h2>Reset your password 🔐</h2><p>Enter the email associated with your account.</p><form id="forgotForm"><div class="field-group"><label for="forgotEmail">Email address</label><input class="field" id="forgotEmail" type="email" placeholder="you@example.com" required></div><button class="primary" id="forgotSubmit" type="submit">Request Reset</button></form><div id="forgotResult" aria-live="polite"></div><button class="close-modal" id="closeForgot">Close</button></div></div>
+<div class="overlay" id="planOverlay"><div class="drawer"><div class="handle"></div><h2>Your water plan ✨</h2><p>Tell Hydro about you and get a suggested daily goal.</p>
+<div class="field-group"><label for="planSex">Sex</label><select class="field" id="planSex"><option value="">Choose...</option><option value="female">Female</option><option value="male">Male</option></select></div>
+<div class="field-group"><label for="planWeight">Weight (kg)</label><input class="field" id="planWeight" type="number" min="30" max="250" placeholder="e.g. 65"></div>
+<button class="save-button" id="makePlan">Make my plan</button>
+<div id="planResult" style="margin-top:15px;font-size:13px;line-height:1.9"></div>
+<button class="save-button hidden" id="usePlan">Use this goal</button>
+<div class="setting-desc" style="margin-top:12px;line-height:1.6">This is a general estimate for healthy adults, not medical advice. If you are pregnant, breastfeeding, under 18, or have kidney, heart or other health problems, ask a doctor how much to drink. Heat and exercise can change your needs.</div>
+<button class="close-modal" id="closePlan">Close</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -476,7 +494,7 @@ body.dark .field{color:var(--ink)}
 const STORAGE={session:"hydro_session_v3",guest:"hydro_guest_data_v2",legacy:"hydro_tracker_v1"};
 const DEFAULT_DATA={
 name:"Friend",goal:2500,goalHistory:[],presets:[150,250,500],entries:[],
-reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
+sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
 };
 const FIREBASE_VERSION="13.5.1";
 const firebaseConfig={
@@ -505,6 +523,10 @@ goal,goalHistory:history,
 presets:Array.isArray(source.presets)?source.presets.filter(n=>Number.isInteger(n)&&n>0&&n<=10000).slice(0,6):[150,250,500],
 entries:Array.isArray(source.entries)?source.entries.filter(e=>e&&typeof e.date==="string"&&Number.isFinite(e.ml)&&e.ml>0&&Number.isFinite(e.time)&&(typeof e.id==="string"||typeof e.id==="number")):[],
 reminder:!!source.reminder,dark:!!source.dark,
+sex:["female","male"].includes(source.sex)?source.sex:"",
+weight:Number.isFinite(source.weight)&&source.weight>=30&&source.weight<=250?source.weight:0,
+friends:Array.isArray(source.friends)?source.friends.filter(c=>typeof c==="string"&&/^[A-Za-z0-9]{6,128}$/.test(c)).slice(0,20):[],
+share:!!source.share,
 reminderInterval:interval,
 quietStart:validTime(source.quietStart)?source.quietStart:"22:00",
 quietEnd:validTime(source.quietEnd)?source.quietEnd:"07:00",
@@ -733,7 +755,11 @@ document.getElementById("percentDisplay").textContent=percent+"%";
 document.getElementById("progressFill").style.width=Math.min(percent,100)+"%";
 document.getElementById("streakDisplay").textContent=streakCount()+" Day Streak";
 document.getElementById("greeting").textContent=total>=data.goal?`Amazing work, ${data.name}! Goal completed 🎉`:total>0?`You're doing great, ${data.name}!`:`Let's get hydrated today, ${data.name}!`;
-document.getElementById("undoHome").disabled=todayEntries().length===0
+document.getElementById("undoHome").disabled=todayEntries().length===0;
+document.getElementById("faceThirsty").classList.toggle("hidden",total>0);
+document.getElementById("faceHappy").classList.toggle("hidden",total===0);
+document.getElementById("faceParty").classList.toggle("hidden",total<data.goal);
+publishStreak()
 }
 
 const waterOverlay=document.getElementById("waterOverlay");
@@ -750,7 +776,9 @@ function addWater(amount){
 amount=Math.floor(Number(amount));
 if(!Number.isFinite(amount)||amount<=0||amount>10000){showToast("Enter a valid amount");return}
 data.entries.push({id:crypto.randomUUID(),date:dateKey(),time:Date.now(),ml:amount});
-saveData();closeWater();renderAll();celebrate();showToast("+"+amount+" ml added! 💧")
+saveData();closeWater();renderAll();celebrate();
+if(todayTotal()>=data.goal&&todayTotal()-amount<data.goal){confetti();showToast("Goal reached! 🎉")}
+else showToast("+"+amount+" ml added! 💧")
 }
 document.getElementById("addCustom").onclick=()=>{let i=document.getElementById("customAmount");addWater(i.value);i.value=""};
 document.getElementById("customAmount").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addCustom").click()});
@@ -770,10 +798,10 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchTab(b.da
 function switchTab(tab){
 document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===tab));
 document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
-if(tab==="stats")renderStats();if(tab==="settings")renderSettings()
+if(tab==="stats"){renderStats();renderLeaderboard()}if(tab==="settings")renderSettings()
 }
 
-function renderStats(){renderChart();renderLog()}
+function renderStats(){renderChart();renderLog();renderBadges();renderFriendControls()}
 function renderChart(){
 let chart=document.getElementById("weekChart");chart.replaceChildren();let NS="http://www.w3.org/2000/svg",days=[];
 for(let i=6;i>=0;i--){
@@ -842,6 +870,8 @@ data.entries=data.entries.filter(e=>e.date!==dateKey());saveData();renderAll();s
 };
 document.getElementById("resetAll").onclick=()=>{
 if(!confirm("Delete all tracker data for this account?"))return;
+if(data.share&&fb&&currentUser.type==="account")fb.deleteDoc(boardRef(currentUser.id)).catch(()=>{});
+lastPublished="";
 let keepName=data.name;data={...structuredCloneSafe(DEFAULT_DATA),name:keepName,goalHistory:[{date:"0000-01-01",goal:2500}]};
 saveData();applyTheme();renderAll();showToast("Your tracker data has been reset")
 };
@@ -971,7 +1001,7 @@ if(Notification.permission!=="granted"){
 let allowed=await requestNotificationPermission();
 if(!allowed)return;
 }
-let sent=await sendHydroNotification("Hydro says hello 💧","Time for a refreshing drink of water!");
+let sent=await sendHydroNotification("Hydro 💧",funnyReminder());
 if(sent)showToast("Test notification sent!");
 else showToast("This browser could not display the notification.");
 }
@@ -987,7 +1017,7 @@ saveData();
 return;
 }
 if(now-data.lastReminder<interval)return;
-let sent=await sendHydroNotification("Time to hydrate! 💧","Take a water break and keep your Hydro streak going.");
+let sent=await sendHydroNotification("Hydro 💧",funnyReminder());
 if(sent){
 data.lastReminder=now;
 saveData();
@@ -1041,6 +1071,120 @@ document.addEventListener("visibilitychange",refreshIfNewDay);
 document.addEventListener("visibilitychange",()=>{
 if(document.visibilityState==="visible")checkHydrationReminder();
 });
+
+/* FUN EXTRAS */
+const FUNNY=["Your kidneys are calling 📞 Pick up with a glass of water.","Even your plants drink more than you today 🌱","Hydro is looking very thirsty. Help him out 🥺","Sip sip hooray! Time for water 🎉","Plot twist: that tiredness might be thirst 👀","Water you waiting for? 💧"];
+function funnyReminder(){return FUNNY[Math.floor(Math.random()*FUNNY.length)]}
+function confetti(){
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const colors=["#16b6dc","#7acb32","#ffd44c","#ff6480","#9b7bff"];
+for(let i=0;i<90;i++){
+const p=document.createElement("div");
+p.style.cssText="position:fixed;top:-12px;width:8px;height:13px;z-index:200;pointer-events:none;left:"+Math.random()*100+"vw;background:"+colors[i%5];
+document.body.appendChild(p);
+p.animate([{transform:"translate(0,0) rotate(0)"},{transform:"translate("+(Math.random()*120-60)+"px,105vh) rotate("+Math.random()*900+"deg)"}],{duration:1800+Math.random()*1500,delay:Math.random()*300,fill:"forwards"}).onfinish=()=>p.remove()
+}
+}
+function bestStreak(){
+const totals={};data.entries.forEach(e=>totals[e.date]=(totals[e.date]||0)+e.ml);
+let best=0,run=0,previous=null;
+Object.keys(totals).filter(d=>totals[d]>=goalForDate(d)).sort().forEach(d=>{
+const day=Date.parse(d+"T00:00:00Z");
+run=previous!==null&&day-previous===86400000?run+1:1;previous=day;best=Math.max(best,run)
+});
+return best
+}
+function renderBadges(){
+const best=bestStreak(),all=data.entries.reduce((s,e)=>s+e.ml,0);
+const list=[["💧","First Sip","Log your first drink",data.entries.length>0],["🎯","Goal Getter","Reach your daily goal",best>=1],["🔥","3-Day Streak","3 days in a row",best>=3],["🏆","7-Day Streak","7 days in a row",best>=7],["👑","Hydration King or Queen","30 days in a row",best>=30],["🌊","100 Litres","Drink 100 L in total",all>=100000]];
+const box=document.getElementById("badges");box.replaceChildren();
+list.forEach(([icon,title,hint,won])=>{
+const b=document.createElement("div");b.className="preset"+(won?" selected":"");b.style.cssText="text-align:center;font-size:11px"+(won?"":";opacity:.45");
+const i=document.createElement("div");i.style.fontSize="25px";i.textContent=won?icon:"🔒";
+const t=document.createElement("div");t.textContent=title;
+const h=document.createElement("div");h.className="setting-desc";h.textContent=hint;
+b.append(i,t,h);box.appendChild(b)
+})
+}
+/* FRIENDS: board/{id} holds only a name and streak, and only when sharing is on. */
+let lastPublished="";
+function boardRef(id){return fb.doc(fb.db,"board",id)}
+function publishStreak(){
+if(!fb||!currentUser||currentUser.type!=="account"||!data.share)return;
+const entry={name:data.name.slice(0,40),streak:streakCount(),date:dateKey()},key=currentUser.id+JSON.stringify(entry);
+if(key===lastPublished)return;
+lastPublished=key;
+fb.setDoc(boardRef(currentUser.id),entry).catch(()=>{lastPublished="";showToast("Could not share your streak")})
+}
+function renderFriendControls(){
+const account=currentUser?.type==="account";
+document.getElementById("friendsGuest").classList.toggle("hidden",account);
+document.getElementById("friendsBox").classList.toggle("hidden",!account);
+document.getElementById("shareToggle").checked=data.share
+}
+async function renderLeaderboard(){
+const box=document.getElementById("leaderboard");
+if(currentUser?.type!=="account"||!fb){box.replaceChildren();return}
+const me=currentUser.id,yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+const found=await Promise.all(data.friends.map(id=>fb.getDoc(boardRef(id)).then(snap=>snap.exists()?{id,...snap.data()}:null).catch(()=>null)));
+if(currentUser?.id!==me)return;
+const people=found.filter(Boolean).map(p=>({...p,streak:p.date>=dateKey(yesterday)?Number(p.streak)||0:0}));
+people.push({id:me,name:data.name+" (you)",streak:streakCount()});
+people.sort((a,b)=>b.streak-a.streak);
+box.replaceChildren();
+people.forEach((p,i)=>{
+const row=document.createElement("div");row.className="log-row";
+const name=document.createElement("div");name.className="log-name";name.textContent=(["🥇","🥈","🥉"][i]||i+1+".")+" "+p.name;
+const right=document.createElement("div");right.className="log-amount";right.textContent="🔥 "+p.streak;
+if(p.id!==me){const x=document.createElement("button");x.className="delete-entry";x.textContent="×";x.setAttribute("aria-label","Remove friend");x.onclick=()=>{data.friends=data.friends.filter(c=>c!==p.id);saveData();renderLeaderboard()};right.appendChild(x)}
+row.append(name,right);box.appendChild(row)
+})
+}
+document.getElementById("shareToggle").onchange=e=>{
+data.share=e.target.checked;saveData();lastPublished="";
+if(data.share)publishStreak();
+else if(fb)fb.deleteDoc(boardRef(currentUser.id)).catch(()=>showToast("Could not stop sharing. Try again."))
+};
+document.getElementById("copyCode").onclick=async()=>{
+if(!data.share){showToast("Turn on Share my streak first");return}
+try{await navigator.clipboard.writeText(currentUser.id);showToast("Code copied! Send it to a friend")}
+catch(e){prompt("Copy your friend code:",currentUser.id)}
+};
+document.getElementById("addFriend").onclick=async()=>{
+const input=document.getElementById("friendCode"),code=input.value.trim();
+if(!/^[A-Za-z0-9]{6,128}$/.test(code)||code===currentUser.id){showToast("Enter a friend's code");return}
+if(data.friends.includes(code)){showToast("Already added");return}
+if(data.friends.length>=20){showToast("You can add up to 20 friends");return}
+try{
+const snap=await fb.getDoc(boardRef(code));
+if(!snap.exists()){showToast("No one found. Ask them to turn on sharing.");return}
+data.friends=[...data.friends,code];saveData();input.value="";renderLeaderboard();showToast("Friend added 🎉")
+}catch(e){showToast("Could not add friend. Check your internet.")}
+};
+/* PERSONAL PLAN */
+let planGoal=0;
+const planOverlay=document.getElementById("planOverlay");
+function openPlan(){
+document.getElementById("planSex").value=data.sex;document.getElementById("planWeight").value=data.weight||"";
+document.getElementById("planResult").replaceChildren();document.getElementById("usePlan").classList.add("hidden");
+planOverlay.classList.add("show")
+}
+document.getElementById("openPlanHome").onclick=openPlan;
+document.getElementById("openPlanSettings").onclick=openPlan;
+document.getElementById("closePlan").onclick=()=>planOverlay.classList.remove("show");
+document.getElementById("makePlan").onclick=()=>{
+const sex=document.getElementById("planSex").value,weight=Number(document.getElementById("planWeight").value);
+if(!sex){showToast("Choose your sex");return}
+if(!(weight>=30&&weight<=250)){showToast("Enter a weight from 30 to 250 kg");return}
+data.sex=sex;data.weight=weight;saveData();
+planGoal=Math.min(3700,Math.max(1500,Math.round(weight*(sex==="male"?35:31)/50)*50));
+const times=["7:00 am","9:00 am","11:00 am","1:00 pm","3:00 pm","5:00 pm","7:00 pm","9:00 pm"],each=Math.round(planGoal/times.length/10)*10;
+const box=document.getElementById("planResult");box.replaceChildren();
+const head=document.createElement("strong");head.textContent="Suggested goal: "+planGoal.toLocaleString()+" ml a day";box.appendChild(head);
+times.forEach(t=>{const row=document.createElement("div");row.textContent="💧 "+t+" · about "+each+" ml";box.appendChild(row)});
+document.getElementById("usePlan").classList.remove("hidden")
+};
+document.getElementById("usePlan").onclick=()=>{changeGoal(planGoal,false);planOverlay.classList.remove("show");showToast("Your new goal is "+planGoal.toLocaleString()+" ml 🎯")};
 
 function showToast(message){
 let t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)
