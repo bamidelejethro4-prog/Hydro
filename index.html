@@ -346,6 +346,35 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 .quick .drink-water{border-color:#38bdf8}.quick .drink-tea{border-color:#65c466}.quick .drink-juice{border-color:#fb923c}.quick .drink-milk{border-color:#a5b4c8}.quick .drink-coffee{border-color:#b7835a}
 @media(min-width:1000px){#home .quick{margin-left:0}}
 .edit-entry{border:0;background:var(--soft);color:var(--blue2);border-radius:9px;padding:7px 9px;margin-left:8px;font-size:11px;font-weight:750}
+.commit-line{display:inline-block;margin-top:10px;background:var(--ice);color:#1668e3;border-radius:20px;padding:7px 13px;font-size:12px;font-weight:800}
+.setup{position:fixed;inset:0;z-index:60;overflow:auto;color:#eef6ff;background:radial-gradient(circle at 85% 0,#14508f 0,transparent 45%),linear-gradient(170deg,#0b1a3a,#060d1d)}
+.setup-inner{max-width:460px;min-height:100%;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:18px}
+.setup-top{display:flex;align-items:center;gap:12px}
+.setup-top button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;border-radius:14px;height:38px;min-width:38px;padding:0 11px;font-size:13px}
+.setup-progress{flex:1;display:flex;gap:3px}
+.setup-progress i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.14)}
+.setup-progress i.on{background:linear-gradient(90deg,#22d3ee,#3b82f6)}
+.setup-guide{display:flex;align-items:center;gap:8px}
+.setup-guide svg{width:100px;flex-shrink:0;animation:float 3s ease-in-out infinite}
+.bubble{flex:1;background:#fff;color:#0b1630;border-radius:22px 22px 22px 6px;padding:15px 17px}
+.bubble h2{margin:0 0 4px;font-size:20px;letter-spacing:-.4px}.bubble p{margin:0;font-size:13px;color:#5d6b86;line-height:1.5}
+.choices{display:grid;gap:11px}
+.choice,.review-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:#eef6ff;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:20px;padding:15px 16px}
+.choice.on{border-color:#22d3ee;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(59,130,246,.28));box-shadow:0 0 24px rgba(34,211,238,.22)}
+.choice .icon{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:23px}
+.choice .words{flex:1;display:flex;flex-direction:column;gap:3px}.choice small{color:#9db0d4;font-size:12px}
+.choice .tick{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.25);color:transparent;display:grid;place-items:center;font-size:13px}
+.choice.on .tick{background:#22d3ee;border-color:#22d3ee;color:#06101f;font-weight:900}
+.review-row{justify-content:space-between;padding:12px 16px;margin-bottom:8px;font-size:13px;border-radius:15px}
+.dial,.result{text-align:center;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:26px;padding:26px 20px}
+.dial-row{display:flex;justify-content:center;align-items:baseline;gap:8px}
+.dial input[type=number]{width:150px;background:transparent;border:0;color:#fff;font-size:66px;font-weight:900;text-align:right;outline-color:#22d3ee}
+.dial input[type=number]{-moz-appearance:textfield}.dial input::-webkit-inner-spin-button{display:none}
+.dial input[type=range]{width:100%;margin-top:20px;accent-color:#22d3ee}
+.result .big{font-size:52px;font-weight:900;letter-spacing:-2px;color:#67e8f9}
+.result .part{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1);padding:11px 0;margin-top:8px;font-size:13px}
+.result p{font-size:13px;line-height:1.6}.result .fine{font-size:11px;color:#9db0d4}
+.setup-next{margin-top:auto;border:0;border-radius:18px;min-height:56px;color:#06101f;font-weight:850;font-size:15px;background:linear-gradient(135deg,#67e8f9,#60a5fa)}
 </style>
 </head>
 <body>
@@ -404,6 +433,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 <div class="ring"><svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="ringColor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#2563ff"/></linearGradient></defs><circle class="ring-back" cx="110" cy="110" r="98"/><circle class="ring-fill" id="progressFill" cx="110" cy="110" r="98" pathLength="100"/></svg>
 <div class="ring-center"><div><span class="amount" id="intakeDisplay">0</span><span class="unit" id="unitLabel">ml</span></div><span class="percent" id="percentDisplay">0%</span><div class="remaining" id="remaining"></div></div></div>
 <div class="greeting" id="greeting"></div>
+<div class="commit-line hidden" id="commitLine"></div>
 <div class="quick" id="quickAdd"></div>
 </div>
 <div class="mascot-area" id="mascotArea">
@@ -548,14 +578,13 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 </div></div>
 
 <div class="overlay" id="forgotOverlay"><div class="drawer"><div class="handle"></div><h2>Reset your password 🔐</h2><p>Enter the email associated with your account.</p><form id="forgotForm"><div class="field-group"><label for="forgotEmail">Email address</label><input class="field" id="forgotEmail" type="email" placeholder="you@example.com" required></div><button class="primary" id="forgotSubmit" type="submit">Request Reset</button></form><div id="forgotResult" aria-live="polite"></div><button class="close-modal" id="closeForgot">Close</button></div></div>
-<div class="overlay" id="planOverlay"><div class="drawer"><div class="handle"></div><h2>Your water plan ✨</h2><p>Tell Hydro about you and get a suggested daily goal.</p>
-<div class="field-group"><label for="planSex">Sex</label><select class="field" id="planSex"><option value="">Choose...</option><option value="female">Female</option><option value="male">Male</option></select></div>
-<div class="field-group"><label for="planWeight">Weight (kg)</label><input class="field" id="planWeight" type="number" min="30" max="250" placeholder="e.g. 65"></div>
-<button class="save-button" id="makePlan">Make my plan</button>
-<div id="planResult" style="margin-top:15px;font-size:13px;line-height:1.9"></div>
-<button class="save-button hidden" id="usePlan">Use this goal</button>
-<div class="setting-desc" style="margin-top:12px;line-height:1.6">This is a general estimate for healthy adults, not medical advice. If you are pregnant, breastfeeding, under 18, or have kidney, heart or other health problems, ask a doctor how much to drink. Heat and exercise can change your needs.</div>
-<button class="close-modal" id="closePlan">Close</button></div></div>
+<div class="setup hidden" id="setup" role="dialog" aria-modal="true" aria-label="Set up your water plan">
+<div class="setup-inner">
+<div class="setup-top"><button id="setupBack" aria-label="Back">‹</button><div class="setup-progress" id="setupProgress"></div><button id="setupSkip">Skip</button></div>
+<div class="setup-guide"><svg id="setupMascot" viewBox="0 0 280 300" aria-hidden="true"></svg><div class="bubble"><h2 id="setupTitle"></h2><p id="setupText"></p></div></div>
+<div id="setupBody"></div>
+<button class="setup-next" id="setupNext">Continue</button>
+</div></div>
 <div class="overlay" id="deleteOverlay"><div class="drawer"><div class="handle"></div><h2>Delete your account?</h2><p>This permanently removes your account, water records and shared streak. You cannot undo it.</p>
 <div class="field-group"><label for="deletePassword">Enter your password to confirm</label><input class="field" id="deletePassword" type="password" autocomplete="current-password"></div>
 <div id="deleteMessage" class="auth-error hidden"></div>
@@ -569,7 +598,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 const STORAGE={session:"hydro_session_v3",guest:"hydro_guest_data_v2",legacy:"hydro_tracker_v1"};
 const DEFAULT_DATA={
 name:"Friend",goal:2500,goalHistory:[],presets:[150,250,500],entries:[],
-theme:"",unit:"ml",hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
+onboarded:false,age:0,activity:"",climate:"",motive:"",sugar:"",coffee:"",produce:"",commit:0,theme:"",unit:"ml",hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
 };
 const FIREBASE_VERSION="13.5.1";
 const firebaseConfig={
@@ -599,6 +628,11 @@ presets:Array.isArray(source.presets)?source.presets.filter(n=>Number.isInteger(
 entries:Array.isArray(source.entries)?source.entries.filter(e=>e&&typeof e.date==="string"&&Number.isFinite(e.ml)&&e.ml>0&&Number.isFinite(e.time)&&(typeof e.id==="string"||typeof e.id==="number")):[],
 reminder:!!source.reminder,dark:!!source.dark,
 unit:source.unit==="oz"?"oz":"ml",
+onboarded:!!source.onboarded,
+age:Number.isInteger(source.age)&&source.age>=5&&source.age<=110?source.age:0,
+activity:String(source.activity||""),climate:String(source.climate||""),motive:String(source.motive||""),
+sugar:String(source.sugar||""),coffee:String(source.coffee||""),produce:String(source.produce||""),
+commit:[3,7,14,30].includes(source.commit)?source.commit:0,
 theme:["light","dark","system"].includes(source.theme)?source.theme:source.dark?"dark":"light",
 hat:["cap","party","crown","shades"].includes(source.hat)?source.hat:"cap",
 sex:["female","male"].includes(source.sex)?source.sex:"",
@@ -775,10 +809,12 @@ if(user.type==="guest")data=loadAccountData("guest");
 document.getElementById("authScreen").classList.add("hidden");
 document.getElementById("appScreen").classList.remove("hidden");
 document.getElementById("appNav").classList.remove("hidden");
-applyTheme();renderAll();switchTab("home");updateNotificationStatus()
+applyTheme();renderAll();switchTab("home");updateNotificationStatus();
+if(!data.onboarded&&!data.entries.length)openSetup();else closeSetup()
 }
 function showAuth(mode="signin",message=""){
 currentUser=null;
+closeSetup();
 document.body.classList.remove("dark");
 document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show"));
 document.getElementById("appScreen").classList.add("hidden");
@@ -921,6 +957,9 @@ document.getElementById("percentDisplay").textContent=percent+"%";
 document.getElementById("progressFill").style.strokeDashoffset=100-Math.min(percent,100);
 document.getElementById("progressFill").style.opacity=percent?1:0;
 renderDashboard(total);
+const commit=document.getElementById("commitLine"),run=streakCount();
+commit.classList.toggle("hidden",!data.commit);
+if(data.commit)commit.textContent=run>=data.commit?"🏅 "+data.commit+"-day challenge complete!":"🎯 "+data.commit+"-day challenge: "+run+" of "+data.commit;
 document.getElementById("streakDisplay").textContent=streakCount()+" Day Streak";
 document.getElementById("greeting").textContent=total>=data.goal?`Amazing work, ${data.name}! Goal completed 🎉`:total>0?`You're doing great, ${data.name}!`:`Let's get hydrated today, ${data.name}!`;
 document.getElementById("undoHome").disabled=todayEntries().length===0;
@@ -1399,30 +1438,98 @@ if(!isPremium()){renderPremium();return}
 const rows=["date,time,drink,ml",...[...data.entries].sort((a,b)=>a.time-b.time).map(e=>[e.date,new Date(e.time).toTimeString().slice(0,5),DRINKS[e.drink]?e.drink:"water",Math.round(e.ml)].join(","))];
 const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));link.download="hydro-history.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 };
-/* PERSONAL PLAN */
-let planGoal=0;
-const planOverlay=document.getElementById("planOverlay");
-function openPlan(){
-document.getElementById("planSex").value=data.sex;document.getElementById("planWeight").value=data.weight||"";
-document.getElementById("planResult").replaceChildren();document.getElementById("usePlan").classList.add("hidden");
-planOverlay.classList.add("show")
+/* SETUP JOURNEY */
+const STEPS=[
+{key:"motive",title:"Hi, I'm Hydro! 👋",text:"What brings you here?",options:[["habit","🌱","Build a daily habit",""],["remember","⏰","Remember to drink",""],["active","🏃","Keep up when I'm active",""],["swap","🔄","Choose water more often",""]]},
+{key:"sex",title:"About you",text:"Which should I use for your estimate?",options:[["female","👩","Female",""],["male","👨","Male",""]]},
+{key:"age",title:"Your age",text:"So the advice fits you.",number:{min:5,max:110,start:18,unit:"years"}},
+{key:"weight",title:"Your weight",text:"This shapes most of your goal.",number:{min:30,max:250,start:60,unit:"kg"}},
+{key:"activity",title:"How much do you move?",text:"Exercise means more sweat.",options:[["low","🛋️","Mostly resting","Little or no exercise"],["medium","🚴","Active","2 to 3 days a week"],["high","🏋️","Very active","Almost every day"]]},
+{key:"climate",title:"Your weather",text:"What is it usually like where you are?",options:[["cool","🌧️","Cool",""],["mild","⛅","Mild",""],["hot","☀️","Hot",""]]},
+{key:"sugar",title:"Sugary drinks",text:"How often? This only changes your tips.",options:[["never","🙅","Hardly ever",""],["weekly","📅","Some days",""],["daily","🥤","Every day",""]]},
+{key:"coffee",title:"Coffee or energy drinks",text:"This only changes your tips.",options:[["never","🙅","Hardly ever",""],["weekly","📅","Some days",""],["daily","☕","Every day",""]]},
+{key:"produce",title:"Fruit and vegetables",text:"They contain water too. This only changes your tips.",options:[["rarely","🥲","Not often",""],["daily","🍎","Every day",""],["lots","🥗","Many times a day",""]]},
+{key:"review",title:"Check your answers",text:"Tap any row to change it."},
+{key:"result",title:"Your daily goal",text:"Here is how I worked it out."},
+{key:"commit",title:"Pick a challenge",text:"How many days in a row will you aim for?",options:[[3,"🌱","3 days","Unlocks the party hat"],[7,"🔥","7 days","Unlocks the crown"],[14,"😎","14 days","Unlocks the shades"],[30,"👑","30 days","Earns the royalty badge"]]}
+];
+let step=0,answers={},returnToReview=false;
+const setup=document.getElementById("setup");
+function estimate(){
+if(answers.age<18)return null;
+const base=Math.round(answers.weight*(answers.sex==="male"?35:31)),move={low:0,medium:350,high:600}[answers.activity],heat=answers.climate==="hot"?400:0;
+return{base,move,heat,goal:Math.min(4000,Math.max(1500,Math.round((base+move+heat)/50)*50))}
 }
-document.getElementById("openPlanHome").onclick=openPlan;
-document.getElementById("openPlanSettings").onclick=openPlan;
-document.getElementById("closePlan").onclick=()=>planOverlay.classList.remove("show");
-document.getElementById("makePlan").onclick=()=>{
-const sex=document.getElementById("planSex").value,weight=Number(document.getElementById("planWeight").value);
-if(!sex){showToast("Choose your sex");return}
-if(!(weight>=30&&weight<=250)){showToast("Enter a weight from 30 to 250 kg");return}
-data.sex=sex;data.weight=weight;saveData();
-planGoal=Math.min(3700,Math.max(1500,Math.round(weight*(sex==="male"?35:31)/50)*50));
-const times=["7:00 am","9:00 am","11:00 am","1:00 pm","3:00 pm","5:00 pm","7:00 pm","9:00 pm"],each=planGoal/times.length;
-const box=document.getElementById("planResult");box.replaceChildren();
-const head=document.createElement("strong");head.textContent="Suggested goal: "+fmt(planGoal)+" a day";box.appendChild(head);
-times.forEach(t=>{const row=document.createElement("div");row.textContent="💧 "+t+" · about "+fmt(data.unit==="oz"?each:Math.round(each/10)*10);box.appendChild(row)});
-document.getElementById("usePlan").classList.remove("hidden")
+function openSetup(){
+if(!setup.classList.contains("hidden"))return;
+answers={};STEPS.forEach(q=>{if(q.key!=="review"&&q.key!=="result")answers[q.key]=data[q.key]||(q.number?q.number.start:"")});
+step=0;returnToReview=false;
+const art=document.getElementById("mascot").cloneNode(true),target=document.getElementById("setupMascot");
+target.replaceChildren(...art.childNodes);
+target.querySelectorAll("[id]").forEach(n=>{if(n.id==="faceHappy")n.classList.remove("hidden");else if(n.id.startsWith("face")||(n.id.startsWith("hat-")&&n.id!=="hat-cap"))n.classList.add("hidden");else if(n.id==="hat-cap")n.classList.remove("hidden");if(n.tagName!=="linearGradient")n.removeAttribute("id")});
+setup.classList.remove("hidden");drawStep()
+}
+function closeSetup(){setup.classList.add("hidden")}
+function make(tag,className,text){const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n}
+function drawStep(){
+const q=STEPS[step],body=document.getElementById("setupBody"),next=document.getElementById("setupNext");
+document.getElementById("setupTitle").textContent=q.title;document.getElementById("setupText").textContent=q.text;
+document.getElementById("setupBack").style.visibility=step?"visible":"hidden";
+const bar=document.getElementById("setupProgress");bar.replaceChildren(...STEPS.map((_,i)=>make("i",i<=step?"on":"")));
+body.replaceChildren();next.textContent=q.key==="commit"?"Start my journey 🚀":"Continue";next.disabled=false;
+if(q.options){
+const grid=make("div","choices");
+q.options.forEach(([value,icon,label,hint])=>{
+const b=make("button",answers[q.key]===value?"choice on":"choice");b.setAttribute("aria-pressed",answers[q.key]===value);
+const words=make("span","words");words.append(make("strong","",label));if(hint)words.append(make("small","",hint));
+b.append(make("span","icon",icon),words,make("span","tick","✓"));
+b.onclick=()=>{answers[q.key]=value;drawStep()};grid.appendChild(b)
+});
+body.appendChild(grid);next.disabled=!answers[q.key]
+}else if(q.number){
+const limit=q.number,wrap=make("div","dial"),input=make("input"),slider=make("input"),row=make("div","dial-row");
+Object.assign(input,{type:"number",min:limit.min,max:limit.max,value:answers[q.key]});input.setAttribute("aria-label",q.title);
+Object.assign(slider,{type:"range",min:limit.min,max:limit.max,value:answers[q.key]});slider.setAttribute("aria-label",q.title+" slider");
+const set=v=>{answers[q.key]=Math.round(Number(v));next.disabled=!(answers[q.key]>=limit.min&&answers[q.key]<=limit.max)};
+input.oninput=()=>{set(input.value);slider.value=input.value};slider.oninput=()=>{input.value=slider.value;set(slider.value)};
+row.append(input,make("span","",limit.unit));wrap.append(row,slider);body.appendChild(wrap)
+}else if(q.key==="review"){
+STEPS.forEach((item,i)=>{
+if(!item.options&&!item.number||item.key==="commit")return;
+const chosen=item.number?answers[item.key]+" "+item.number.unit:(item.options.find(o=>o[0]===answers[item.key])||[])[2];
+const b=make("button","review-row");b.append(make("span","",item.number?item.title.replace("Your ","").replace(/^./,c=>c.toUpperCase()):item.title==="Hi, I'm Hydro! 👋"?"Your reason":item.title),make("strong","",chosen+" ›"));
+b.onclick=()=>{returnToReview=true;step=i;drawStep()};body.appendChild(b)
+})
+}else{
+const plan=estimate(),card=make("div","result");
+if(!plan){card.append(make("div","big","Ask first"),make("p","","You're under 18, so I won't calculate a goal for you. Ask a parent or doctor how much is right. Your current goal of "+fmt(data.goal)+" stays until you change it."))}
+else{
+card.append(make("div","big",fmt(plan.goal)),make("small","","a day"));
+[["For your weight",plan.base],["For your activity",plan.move],["For hot weather",plan.heat]].forEach(([label,ml])=>{if(!ml)return;const row=make("div","part");row.append(make("span","",label),make("strong","","+"+fmt(ml)));card.appendChild(row)});
+const tips=[];
+if(answers.sugar==="daily")tips.push("Try swapping one sugary drink a day for water.");
+if(answers.coffee==="daily")tips.push("Have a glass of water alongside your coffee.");
+if(answers.produce==="rarely")tips.push("Fruit and vegetables add some water to your day too.");
+tips.forEach(t=>card.appendChild(make("p","","💡 "+t)));
+card.appendChild(make("p","fine","A general estimate, rounded and kept between "+fmt(1500)+" and "+fmt(4000)+". Not medical advice. If you're pregnant, breastfeeding or have a health condition, ask a doctor."))
+}
+body.appendChild(card)
+}
+setup.scrollTop=0
+}
+document.getElementById("setupNext").onclick=()=>{
+const q=STEPS[step];
+if(returnToReview&&q.key!=="review"){returnToReview=false;step=STEPS.findIndex(x=>x.key==="review");drawStep();return}
+if(step<STEPS.length-1){step++;drawStep();return}
+const plan=estimate();
+Object.assign(data,answers,{onboarded:true});
+saveData();if(plan)changeGoal(plan.goal,false);
+closeSetup();renderAll();confetti();showToast("Your plan is ready 🎉")
 };
-document.getElementById("usePlan").onclick=()=>{changeGoal(planGoal,false);planOverlay.classList.remove("show");showToast("Your new goal is "+fmt(planGoal)+" 🎯")};
+document.getElementById("setupBack").onclick=()=>{returnToReview=false;step=Math.max(0,step-1);drawStep()};
+document.getElementById("setupSkip").onclick=()=>{data.onboarded=true;saveData();closeSetup()};
+document.getElementById("openPlanHome").onclick=openSetup;
+document.getElementById("openPlanSettings").onclick=openSetup;
 
 function showToast(message){
 let t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)
