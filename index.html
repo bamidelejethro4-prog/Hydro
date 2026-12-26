@@ -332,6 +332,12 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
  #home .mascot-area{max-width:340px}
  #home .dash{grid-column:1/-1;grid-row:3}
 }
+.month-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.month-nav button{border:0;background:var(--soft);color:var(--ink);border-radius:10px;width:36px;height:34px;font-size:20px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px}
+.calendar span{padding:8px 0;border-radius:9px}.calendar span:not(:empty){background:var(--soft)}
+.calendar span.some:not(:empty){background:#a5e9f8;color:#0b1630}.calendar span.met:not(:empty){background:#2563ff;color:white}
+#premium .card{width:100%}
 </style>
 </head>
 <body>
@@ -436,6 +442,16 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 <div id="leaderboard"></div></div></div>
 </section>
 
+<section class="screen" id="premium">
+<h1 class="page-heading">Hydro Premium 👑</h1><p class="page-sub" id="planStatus">You are on Hydro Free.</p>
+<div class="card"><div class="card-title">Free and Premium</div><div id="compare"></div></div>
+<div class="card" id="premiumLocked"><div class="card-title">🔒 Premium exclusive</div><div class="setting-desc" style="font-size:13px;line-height:1.7">See a month of progress at a glance, compare it with last month and download your full history. Payments are not open yet. Your free features stay as they are.</div></div>
+<div class="card hidden" id="premiumTools"><div class="card-title">Monthly Calendar</div>
+<div class="month-nav"><button id="prevMonth" aria-label="Previous month">‹</button><strong id="monthName"></strong><button id="nextMonth" aria-label="Next month">›</button></div>
+<div class="calendar" id="calendar"></div><div class="setting-desc" id="monthSummary" style="line-height:1.7;margin-top:14px"></div>
+<button class="save-button" id="exportData">Download my history (CSV)</button></div>
+</section>
+
 <section class="screen" id="settings">
 <h1 class="page-heading">Settings ⚙️</h1><p class="page-sub">Make Hydro yours.</p>
 <div class="profile-card"><div class="profile-top"><div class="avatar" id="profileAvatar">G</div><div style="min-width:0"><div class="profile-name" id="profileName">Guest</div><div class="profile-email" id="profileEmail">Guest account</div><div class="profile-tag" id="profileTag">GUEST MODE</div></div></div><div class="profile-actions"><button id="switchAccount">Switch Account</button><button id="signOutButton">Sign Out</button></div></div>
@@ -496,6 +512,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 <nav class="nav hidden" id="appNav">
 <button class="active" data-tab="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3L21 10.5V21H14V14H10V21H3Z"/></svg><small>Home</small></button>
 <button data-tab="stats" aria-label="Statistics"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 15H9V18H7ZM11 10H13V18H11ZM15 6H17V18H15Z" fill="white"/></svg><small>Stats</small></button>
+<button data-tab="premium" aria-label="Premium"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7L8 11L12 4L16 11L21 7L19 19H5Z"/></svg><small>Premium</small></button>
 <button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13A7.5 7.5 0 0 0 19.4 11L21 9.7L19.5 7.1L17.5 7.8A7.5 7.5 0 0 0 15.8 6.8L15.5 4.7H12.5L12.2 6.8A7.5 7.5 0 0 0 10.5 7.8L8.5 7.1L7 9.7L8.6 11A7.5 7.5 0 0 0 8.6 13L7 14.3L8.5 16.9L10.5 16.2A7.5 7.5 0 0 0 12.2 17.2L12.5 19.3H15.5L15.8 17.2A7.5 7.5 0 0 0 17.5 16.2L19.5 16.9L21 14.3Z"/><circle cx="14" cy="12" r="2.7" fill="white"/></svg><small>Settings</small></button>
 </nav>
 
@@ -654,13 +671,24 @@ const messages={
 };
 return messages[err.code]||err.message||"Something went wrong. Please try again."
 }
-function stopCloud(){if(stopSync)stopSync();stopSync=null;synced=null}
+let premiumUntil=0,stopPremium=null,monthOffset=0;
+function isPremium(){return currentUser?.type==="account"&&premiumUntil>Date.now()}
+/* Membership is read only here. Database rules stop users from writing it. */
+function watchPremium(uid){
+stopPremium=fb.onSnapshot(fb.doc(fb.db,"subscriptions",uid),snap=>{
+const expires=snap.exists()?snap.data().expiresAt:null;
+premiumUntil=expires&&expires.toMillis?expires.toMillis():0;
+if(currentUser)renderPremium()
+},()=>{premiumUntil=0;if(currentUser)renderPremium()})
+}
+function stopCloud(){if(stopSync)stopSync();if(stopPremium)stopPremium();stopSync=stopPremium=null;premiumUntil=0;monthOffset=0;synced=null}
 function handleAuthChange(user){
 if(localStorage.getItem(STORAGE.session)==="guest")return;
 stopCloud();
 if(!user){if(currentUser){data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}return}
 const ref=fb.doc(fb.db,"users",user.uid);
 showAuthMessage("Loading your records...","success");
+watchPremium(user.uid);
 stopSync=fb.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
 if(!snap.exists()){
 if(snap.metadata.fromCache)return;
@@ -924,7 +952,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchTab(b.da
 function switchTab(tab){
 document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===tab));
 document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
-if(tab==="stats"){renderStats();renderLeaderboard()}if(tab==="settings")renderSettings()
+if(tab==="stats"){renderStats();renderLeaderboard()}if(tab==="settings")renderSettings();if(tab==="premium")renderPremium()
 }
 
 function renderStats(){renderChart();renderLog();renderBadges();renderOutfits();renderFriendControls()}
@@ -1308,6 +1336,44 @@ const snap=await fb.getDoc(boardRef(code));
 if(!snap.exists()){showToast("No one found. Ask them to turn on sharing.");return}
 data.friends=[...data.friends,code];saveData();input.value="";renderLeaderboard();showToast("Friend added 🎉")
 }catch(e){showToast("Could not add friend. Check your internet.")}
+};
+/* PREMIUM */
+function renderPremium(){
+const active=isPremium();
+document.getElementById("planStatus").textContent=active?"👑 Premium member until "+new Date(premiumUntil).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):currentUser?.type==="guest"?"You are a guest. Create an account to be able to get Premium.":"You are on Hydro Free.";
+const table=document.getElementById("compare");table.replaceChildren();
+[["Log drinks and set goals",true],["Reminders while open",true],["Streaks, badges and friends",true],["Water plan and outfits",true],["Monthly calendar",false],["Month comparison",false],["History download",false]].forEach(([name,free])=>{
+const row=document.createElement("div");row.className="log-row";
+const left=document.createElement("span");left.className="log-name";left.textContent=name;
+const right=document.createElement("span");right.className="log-amount";right.textContent=free?"Free":"👑 Premium";if(!free)right.style.color="#b98200";
+row.append(left,right);table.appendChild(row)
+});
+document.getElementById("premiumLocked").classList.toggle("hidden",active);
+document.getElementById("premiumTools").classList.toggle("hidden",!active);
+const calendar=document.getElementById("calendar");calendar.replaceChildren();
+if(!active)return;
+const totals={};data.entries.forEach(e=>totals[e.date]=(totals[e.date]||0)+e.ml);
+const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+monthOffset,1);
+document.getElementById("monthName").textContent=month.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+document.getElementById("nextMonth").disabled=monthOffset>=0;
+const stats=start=>{
+const length=new Date(start.getFullYear(),start.getMonth()+1,0).getDate(),days=[];
+for(let n=1;n<=length;n++){const key=dateKey(new Date(start.getFullYear(),start.getMonth(),n)),total=totals[key]||0;days.push({n,key,total,met:total>=goalForDate(key)})}
+const logged=days.filter(d=>d.total);
+return{days,logged:logged.length,met:logged.filter(d=>d.met).length,average:logged.length?logged.reduce((a,d)=>a+d.total,0)/logged.length:0}
+};
+const current=stats(month),previous=stats(new Date(month.getFullYear(),month.getMonth()-1,1));
+["S","M","T","W","T","F","S"].forEach(d=>{const h=document.createElement("small");h.textContent=d;calendar.appendChild(h)});
+for(let i=0;i<month.getDay();i++)calendar.appendChild(document.createElement("span"));
+current.days.forEach(d=>{const cell=document.createElement("span");cell.textContent=d.n;cell.className=d.met?"met":d.total?"some":"";cell.title=fmt(d.total);calendar.appendChild(cell)});
+document.getElementById("monthSummary").textContent=current.logged?"Logged "+current.logged+" days, goal met on "+current.met+". Average on logged days: "+fmt(current.average)+(previous.logged?". Month before: "+fmt(previous.average)+", goal met on "+previous.met+".":". Nothing logged the month before."):"Nothing logged this month."
+}
+document.getElementById("prevMonth").onclick=()=>{monthOffset--;renderPremium()};
+document.getElementById("nextMonth").onclick=()=>{monthOffset++;renderPremium()};
+document.getElementById("exportData").onclick=()=>{
+if(!isPremium()){renderPremium();return}
+const rows=["date,time,drink,ml",...[...data.entries].sort((a,b)=>a.time-b.time).map(e=>[e.date,new Date(e.time).toTimeString().slice(0,5),DRINKS[e.drink]?e.drink:"water",Math.round(e.ml)].join(","))];
+const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));link.download="hydro-history.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 };
 /* PERSONAL PLAN */
 let planGoal=0;
