@@ -346,13 +346,13 @@ body.dark .field{color:var(--ink)}
 <div class="header">
 <div>
 <div class="goal-label">DAILY GOAL · <button id="editHomeGoal" style="border:0;background:none;color:#079fc8;font-size:11px;font-weight:800;padding:0">EDIT ✎</button></div>
-<div class="goal-value"><span id="goalDisplay">2500</span> ml</div>
+<div class="goal-value"><span id="goalDisplay">2,500 ml</span></div>
 </div>
 <div class="streak">🔥 <span id="streakDisplay">0 Day Streak</span></div>
 </div>
 <main class="main-content">
 <div class="progress-area">
-<div class="amount-line"><span class="amount" id="intakeDisplay">0</span><span class="unit">ml</span><span class="percent" id="percentDisplay">0%</span></div>
+<div class="amount-line"><span class="amount" id="intakeDisplay">0</span><span class="unit" id="unitLabel">ml</span><span class="percent" id="percentDisplay">0%</span></div>
 <div class="greeting" id="greeting"></div>
 <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 </div>
@@ -373,7 +373,7 @@ body.dark .field{color:var(--ink)}
 <g id="hat-shades" class="hidden"><rect x="104" y="134" width="34" height="22" rx="9" fill="#17191c"/><rect x="147" y="134" width="34" height="22" rx="9" fill="#17191c"/><path d="M137 141H148" stroke="#17191c" stroke-width="4"/></g><g id="faceParty" class="hidden" font-size="30"><text x="20" y="110">✨</text><text x="235" y="100">🎉</text><text x="240" y="230">⭐</text></g></svg>
 </div>
 <div class="bottom-actions">
-<button class="add-button" id="openAdd">💧 Add Water</button>
+<button class="add-button" id="openAdd">💧 Add Drink</button>
 <button class="undo-button" id="openPlanHome" style="color:#079fc8;font-weight:750">✨ My water plan</button>
 <button class="undo-button" id="undoHome" disabled>↶ Undo last entry</button>
 </div>
@@ -383,7 +383,7 @@ body.dark .field{color:var(--ink)}
 <section class="screen" id="stats">
 <h1 class="page-heading">Your Progress 📊</h1><p class="page-sub">Small sips, big improvements.</p>
 <div class="card"><div class="card-title">Last 7 Days</div><svg class="week-chart" id="weekChart" viewBox="0 0 320 165" preserveAspectRatio="none"></svg><div style="font-size:11px;color:#999">Your daily intake compared with each day's goal.</div></div>
-<div class="card"><div class="card-title">Today's Water Log</div><div id="todayLog"></div></div>
+<div class="card"><div class="card-title">Today's Drink Log</div><div id="todayLog"></div></div>
 <div class="card"><div class="card-title">Badges 🏅</div><div id="badges" class="presets"></div></div>
 <div class="card"><div class="card-title">Mascot Outfits 🎩</div><div id="outfits" class="presets"></div></div>
 <div class="card"><div class="card-title">Friends Leaderboard 🏆</div>
@@ -402,7 +402,7 @@ body.dark .field{color:var(--ink)}
 <div class="card-title">Personalization</div>
 <div class="setting-row"><div class="setting-name">Your name</div></div>
 <input class="field" id="nameInput" maxlength="40">
-<div class="setting-row"><div class="setting-name">Daily water goal</div><div style="font-size:11px;color:#079fc8">500–8,000 ml</div></div>
+<div class="setting-row"><div class="setting-name">Daily water goal</div><div style="font-size:11px;color:#079fc8" id="goalRange">500–8,000 ml</div></div>
 <input class="field" id="goalInput" type="number" min="500" max="8000" step="50">
 <div class="setting-row"><div class="setting-name">Quick-add presets</div></div>
 <input class="field" id="presetInput" placeholder="150, 250, 500">
@@ -440,6 +440,7 @@ body.dark .field{color:var(--ink)}
 </div>
 
 <div class="card"><div class="card-title">App Preferences</div>
+<div class="setting-row"><div class="setting-name">Units</div><select class="field" id="unitSelect" style="width:auto"><option value="ml">ml</option><option value="oz">oz (US)</option></select></div>
 <div class="setting-row"><div><div class="setting-name">Dark appearance</div><div class="setting-desc">Switch between light and dark</div></div><input class="toggle" id="darkToggle" type="checkbox"></div>
 <button class="secondary-button" id="resetToday">Reset Today's Intake</button>
 <button class="danger-button" id="resetAll">Reset My Tracker Data</button>
@@ -457,7 +458,7 @@ body.dark .field{color:var(--ink)}
 <button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13A7.5 7.5 0 0 0 19.4 11L21 9.7L19.5 7.1L17.5 7.8A7.5 7.5 0 0 0 15.8 6.8L15.5 4.7H12.5L12.2 6.8A7.5 7.5 0 0 0 10.5 7.8L8.5 7.1L7 9.7L8.6 11A7.5 7.5 0 0 0 8.6 13L7 14.3L8.5 16.9L10.5 16.2A7.5 7.5 0 0 0 12.2 17.2L12.5 19.3H15.5L15.8 17.2A7.5 7.5 0 0 0 17.5 16.2L19.5 16.9L21 14.3Z"/><circle cx="14" cy="12" r="2.7" fill="white"/></svg><small>Settings</small></button>
 </nav>
 
-<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Drink some water 💧</h2><p>Every sip brings you closer to your goal.</p><div class="presets" id="presets"></div><div class="custom-area"><label for="customAmount">Custom amount (ml)</label><div class="custom-line"><input class="field" id="customAmount" type="number" min="1" max="10000" placeholder="Enter amount"><button id="addCustom">Add</button></div></div><button class="close-modal" id="closeWater">Cancel</button></div></div>
+<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Add a drink 💧</h2><p>Every sip brings you closer to your goal.</p><div id="drinkPicker" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px"></div><div class="presets" id="presets"></div><div class="custom-area"><label for="customAmount" id="customLabel">Custom amount (ml)</label><div class="custom-line"><input class="field" id="customAmount" type="number" min="1" max="10000" placeholder="Enter amount"><button id="addCustom">Add</button></div></div><button class="close-modal" id="closeWater">Cancel</button></div></div>
 
 <div class="overlay" id="goalOverlay"><div class="drawer">
 <div class="handle"></div><h2>Set your daily goal 🎯</h2>
@@ -468,7 +469,7 @@ body.dark .field{color:var(--ink)}
 <button class="preset" data-goal="3000">💧<br>3,000 ml</button>
 <button class="preset" data-goal="3500">💧<br>3,500 ml</button>
 </div>
-<div class="custom-area"><label for="goalAdjustInput">Your custom goal (500–8,000 ml)</label>
+<div class="custom-area"><label for="goalAdjustInput" id="goalLabel">Your custom goal (500–8,000 ml)</label>
 <div class="custom-line">
 <button type="button" id="goalMinus" style="border:0;border-radius:12px;background:#effaff;color:#079fc8;padding:0 17px;font-size:22px">−</button>
 <input class="field" id="goalAdjustInput" type="number" min="500" max="8000" step="50">
@@ -502,7 +503,7 @@ body.dark .field{color:var(--ink)}
 const STORAGE={session:"hydro_session_v3",guest:"hydro_guest_data_v2",legacy:"hydro_tracker_v1"};
 const DEFAULT_DATA={
 name:"Friend",goal:2500,goalHistory:[],presets:[150,250,500],entries:[],
-hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
+unit:"ml",hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
 };
 const FIREBASE_VERSION="13.5.1";
 const firebaseConfig={
@@ -531,6 +532,7 @@ goal,goalHistory:history,
 presets:Array.isArray(source.presets)?source.presets.filter(n=>Number.isInteger(n)&&n>0&&n<=10000).slice(0,6):[150,250,500],
 entries:Array.isArray(source.entries)?source.entries.filter(e=>e&&typeof e.date==="string"&&Number.isFinite(e.ml)&&e.ml>0&&Number.isFinite(e.time)&&(typeof e.id==="string"||typeof e.id==="number")):[],
 reminder:!!source.reminder,dark:!!source.dark,
+unit:source.unit==="oz"?"oz":"ml",
 hat:["cap","party","crown","shades"].includes(source.hat)?source.hat:"cap",
 sex:["female","male"].includes(source.sex)?source.sex:"",
 weight:Number.isFinite(source.weight)&&source.weight>=30&&source.weight<=250?source.weight:0,
@@ -559,6 +561,22 @@ if(legacy){let migrated=cleanData(JSON.parse(legacy));saveAccountData(id,migrate
 }
 }catch(e){}
 return structuredCloneSafe(DEFAULT_DATA)
+}
+const ML_PER_OZ=29.5735;
+const DRINKS={water:["💧","Water"],tea:["🍵","Tea"],juice:["🧃","Juice"],milk:["🥛","Milk"],coffee:["☕","Coffee"]};
+let selectedDrink="water";
+function toUnit(ml){return data.unit==="oz"?Math.round(ml/ML_PER_OZ*10)/10:Math.round(ml)}
+function fromUnit(value){return Math.round(Number(value)*(data.unit==="oz"?ML_PER_OZ:1))}
+function fmt(ml){return toUnit(ml).toLocaleString()+" "+data.unit}
+function goalLimits(){return data.unit==="oz"?{min:17,max:270,step:1}:{min:500,max:8000,step:50}}
+function applyUnit(){
+const limit=goalLimits(),range=limit.min+"–"+limit.max.toLocaleString()+" "+data.unit;
+["goalInput","goalAdjustInput","goalSlider"].forEach(id=>Object.assign(document.getElementById(id),limit));
+document.getElementById("goalRange").textContent=range;
+document.getElementById("goalLabel").textContent="Your custom goal ("+range+")";
+document.getElementById("customLabel").textContent="Custom amount ("+data.unit+")";
+document.querySelectorAll("[data-goal]").forEach(b=>b.textContent="💧 "+fmt(Number(b.dataset.goal)));
+document.getElementById("unitSelect").value=data.unit
 }
 function goalForDate(day){
 let history=data.goalHistory||[];
@@ -628,7 +646,7 @@ if(currentUser)showToast("Could not sync your records");else showAuthMessage(mes
 }
 function cloudShape(value){
 const{lastReminder,entries,...rest}=cleanData(value);
-const map={};[...entries].sort((a,b)=>a.time-b.time).forEach(e=>map[e.id]={id:e.id,date:e.date,time:e.time,ml:e.ml});
+const map={};[...entries].sort((a,b)=>a.time-b.time).forEach(e=>map[e.id]={id:e.id,date:e.date,time:e.time,ml:e.ml,drink:e.drink||"water"});
 return{...rest,entries:map}
 }
 /* Sends only what changed, so two devices do not erase each other's drinks. */
@@ -780,8 +798,9 @@ return count
 }
 function renderHome(){
 let total=todayTotal(),percent=Math.round(total/data.goal*100);
-document.getElementById("goalDisplay").textContent=data.goal.toLocaleString();
-document.getElementById("intakeDisplay").textContent=total.toLocaleString();
+document.getElementById("goalDisplay").textContent=fmt(data.goal);
+document.getElementById("unitLabel").textContent=data.unit;
+document.getElementById("intakeDisplay").textContent=toUnit(total).toLocaleString();
 document.getElementById("percentDisplay").textContent=percent+"%";
 document.getElementById("progressFill").style.width=Math.min(percent,100)+"%";
 document.getElementById("streakDisplay").textContent=streakCount()+" Day Streak";
@@ -797,24 +816,31 @@ wearOutfit();publishStreak()
 }
 
 const waterOverlay=document.getElementById("waterOverlay");
-function openWater(){renderPresets();waterOverlay.classList.add("show")}
+function openWater(){applyUnit();selectedDrink="water";renderDrinks();renderPresets();waterOverlay.classList.add("show")}
 function closeWater(){waterOverlay.classList.remove("show")}
 document.getElementById("openAdd").onclick=openWater;
 document.getElementById("closeWater").onclick=closeWater;
 waterOverlay.addEventListener("click",e=>{if(e.target===waterOverlay)closeWater()});
+function renderDrinks(){
+const box=document.getElementById("drinkPicker");box.replaceChildren();
+Object.entries(DRINKS).forEach(([id,[icon,name]])=>{
+const b=document.createElement("button");b.className="preset"+(id===selectedDrink?" selected":"");b.style.padding="9px 12px";b.textContent=icon+" "+name;
+b.onclick=()=>{selectedDrink=id;renderDrinks()};box.appendChild(b)
+})
+}
 function renderPresets(){
 let c=document.getElementById("presets");c.replaceChildren();
-data.presets.forEach(amount=>{let b=document.createElement("button");b.className="preset";b.textContent="💧 +"+amount+" ml";b.onclick=()=>addWater(amount);c.appendChild(b)})
+data.presets.forEach(amount=>{let b=document.createElement("button");b.className="preset";b.textContent="+"+fmt(amount);b.onclick=()=>addWater(amount);c.appendChild(b)})
 }
 function addWater(amount){
 amount=Math.floor(Number(amount));
 if(!Number.isFinite(amount)||amount<=0||amount>10000){showToast("Enter a valid amount");return}
-data.entries.push({id:crypto.randomUUID(),date:dateKey(),time:Date.now(),ml:amount});
+data.entries.push({id:crypto.randomUUID(),date:dateKey(),time:Date.now(),ml:amount,drink:selectedDrink});
 saveData();closeWater();renderAll();celebrate();
 if(todayTotal()>=data.goal&&todayTotal()-amount<data.goal){confetti();showToast("Goal reached! 🎉")}
-else showToast("+"+amount+" ml added! 💧")
+else showToast("+"+fmt(amount)+" added! "+DRINKS[selectedDrink][0])
 }
-document.getElementById("addCustom").onclick=()=>{let i=document.getElementById("customAmount");addWater(i.value);i.value=""};
+document.getElementById("addCustom").onclick=()=>{let i=document.getElementById("customAmount");addWater(fromUnit(i.value));i.value=""};
 document.getElementById("customAmount").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addCustom").click()});
 function celebrate(){
 let m=document.getElementById("mascot");m.classList.remove("happy");void m.offsetWidth;m.classList.add("happy");
@@ -824,7 +850,7 @@ document.getElementById("mascotArea").appendChild(drop);setTimeout(()=>drop.remo
 function undoLast(){
 let entries=todayEntries();if(!entries.length)return;
 let last=entries.reduce((a,b)=>a.time>b.time?a:b);
-data.entries=data.entries.filter(e=>e.id!==last.id);saveData();renderAll();showToast(last.ml+" ml entry undone")
+data.entries=data.entries.filter(e=>e.id!==last.id);saveData();renderAll();showToast(fmt(last.ml)+" entry undone")
 }
 document.getElementById("undoHome").onclick=undoLast;
 
@@ -854,16 +880,16 @@ let text=document.createElementNS(NS,"text");text.setAttribute("x",x+12);text.se
 }
 function renderLog(){
 let c=document.getElementById("todayLog");c.replaceChildren();let entries=[...todayEntries()].sort((a,b)=>b.time-a.time);
-if(!entries.length){let empty=document.createElement("div");empty.className="empty";empty.textContent="💧 No water logged yet today.";c.appendChild(empty);return}
+if(!entries.length){let empty=document.createElement("div");empty.className="empty";empty.textContent="💧 Nothing logged yet today.";c.appendChild(empty);return}
 entries.forEach(entry=>{
 let row=document.createElement("div");row.className="log-row";
 let left=document.createElement("div");left.className="log-left";
-let icon=document.createElement("div");icon.className="log-icon";icon.textContent="💧";
+let icon=document.createElement("div");icon.className="log-icon";const drink=DRINKS[entry.drink]||DRINKS.water;icon.textContent=drink[0];
 let info=document.createElement("div"),name=document.createElement("div"),time=document.createElement("div");
-name.className="log-name";name.textContent="Water";time.className="log-time";time.textContent=new Date(entry.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+name.className="log-name";name.textContent=drink[1];time.className="log-time";time.textContent=new Date(entry.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 info.append(name,time);left.append(icon,info);
 let right=document.createElement("div");right.style.cssText="display:flex;align-items:center";
-let amount=document.createElement("span");amount.className="log-amount";amount.textContent="+"+entry.ml+" ml";
+let amount=document.createElement("span");amount.className="log-amount";amount.textContent="+"+fmt(entry.ml);
 let remove=document.createElement("button");remove.className="delete-entry";remove.textContent="×";remove.setAttribute("aria-label","Delete entry");
 remove.onclick=()=>{data.entries=data.entries.filter(e=>e.id!==entry.id);saveData();renderAll();showToast("Entry deleted")};
 right.append(amount,remove);row.append(left,right);c.appendChild(row)
@@ -876,8 +902,9 @@ document.getElementById("profileName").textContent=name;document.getElementById(
 document.getElementById("profileAvatar").textContent=name.charAt(0).toUpperCase();
 document.getElementById("profileTag").textContent=guest?"GUEST MODE":"SYNCED ACCOUNT";
 document.getElementById("deleteAccount").classList.toggle("hidden",guest);
-document.getElementById("nameInput").value=data.name;document.getElementById("goalInput").value=data.goal;
-document.getElementById("presetInput").value=data.presets.join(", ");
+applyUnit();
+document.getElementById("nameInput").value=data.name;document.getElementById("goalInput").value=toUnit(data.goal);
+document.getElementById("presetInput").value=data.presets.map(toUnit).join(", ");
 document.getElementById("reminderToggle").checked=data.reminder;
 document.getElementById("reminderInterval").value=String(data.reminderInterval);
 document.getElementById("quietStart").value=data.quietStart;
@@ -886,10 +913,11 @@ document.getElementById("darkToggle").checked=data.dark;
 updateNotificationStatus()
 }
 document.getElementById("saveSettings").onclick=()=>{
-let name=document.getElementById("nameInput").value.trim(),goal=Number(document.getElementById("goalInput").value);
-let presets=document.getElementById("presetInput").value.split(",").map(v=>Math.floor(Number(v.trim()))).filter(v=>Number.isFinite(v)&&v>0&&v<=10000).slice(0,6);
+let name=document.getElementById("nameInput").value.trim(),goalText=document.getElementById("goalInput").value,goal=Number(goalText)===toUnit(data.goal)?data.goal:fromUnit(goalText);
+const presetText=document.getElementById("presetInput").value;
+let presets=presetText===data.presets.map(toUnit).join(", ")?data.presets:presetText.split(",").map(v=>fromUnit(v.trim())).filter(v=>Number.isFinite(v)&&v>0&&v<=10000).slice(0,6);
 if(name.length<2){showToast("Enter a valid name");return}
-if(!validGoal(goal)){showToast("Goal must be between 500 and 8,000 ml");return}
+if(!validGoal(goal)){showToast("Goal must be within "+document.getElementById("goalRange").textContent);return}
 if(!presets.length){showToast("Add at least one quick-add amount");return}
 data.name=name;
 if(goal!==data.goal)changeGoal(goal,false);
@@ -897,6 +925,7 @@ data.presets=presets;
 if(currentUser.type==="account")currentUser.name=name;
 saveData();renderAll();showToast("Settings saved successfully ✓")
 };
+document.getElementById("unitSelect").onchange=e=>{data.unit=e.target.value;saveData();renderAll()};
 document.getElementById("darkToggle").onchange=e=>{data.dark=e.target.checked;saveData();applyTheme()};
 function applyTheme(){document.body.classList.toggle("dark",!!data.dark)}
 document.getElementById("resetToday").onclick=()=>{
@@ -920,37 +949,37 @@ data.goalHistory=data.goalHistory.filter(x=>x.date!==today);
 data.goalHistory.push({date:today,goal});
 data.goalHistory.sort((a,b)=>a.date.localeCompare(b.date));
 data.goal=goal;saveData();renderAll();
-if(showMessage)showToast("Daily goal updated to "+goal.toLocaleString()+" ml 🎯");
+if(showMessage)showToast("Daily goal updated to "+fmt(goal)+" 🎯");
 return true
 }
 const goalOverlay=document.getElementById("goalOverlay"),goalAdjustInput=document.getElementById("goalAdjustInput"),goalSlider=document.getElementById("goalSlider");
-function openGoalEditor(){goalAdjustInput.value=data.goal;goalSlider.value=data.goal;updateGoalPresetStyles();goalOverlay.classList.add("show")}
+function openGoalEditor(){applyUnit();goalAdjustInput.value=toUnit(data.goal);goalSlider.value=toUnit(data.goal);updateGoalPresetStyles();goalOverlay.classList.add("show")}
 function closeGoalEditor(){goalOverlay.classList.remove("show")}
 function updateGoalControls(value){
 let n=Number(value);if(!Number.isFinite(n))return;
-goalAdjustInput.value=n;goalSlider.value=Math.max(500,Math.min(8000,n));updateGoalPresetStyles()
+goalAdjustInput.value=n;goalSlider.value=Math.max(goalLimits().min,Math.min(goalLimits().max,n));updateGoalPresetStyles()
 }
 function updateGoalPresetStyles(){
-document.querySelectorAll("[data-goal]").forEach(b=>b.classList.toggle("selected",Number(b.dataset.goal)===Number(goalAdjustInput.value)))
+document.querySelectorAll("[data-goal]").forEach(b=>b.classList.toggle("selected",toUnit(Number(b.dataset.goal))===Number(goalAdjustInput.value)))
 }
 document.getElementById("editHomeGoal").onclick=openGoalEditor;
 document.getElementById("closeGoal").onclick=closeGoalEditor;
 goalOverlay.addEventListener("click",e=>{if(e.target===goalOverlay)closeGoalEditor()});
-goalAdjustInput.addEventListener("input",()=>{let n=Number(goalAdjustInput.value);if(n>=500&&n<=8000)goalSlider.value=n;updateGoalPresetStyles()});
+goalAdjustInput.addEventListener("input",()=>{let n=Number(goalAdjustInput.value);if(n>=goalLimits().min&&n<=goalLimits().max)goalSlider.value=n;updateGoalPresetStyles()});
 goalSlider.addEventListener("input",()=>updateGoalControls(goalSlider.value));
-document.getElementById("goalMinus").onclick=()=>updateGoalControls(Math.max(500,Number(goalAdjustInput.value||data.goal)-50));
-document.getElementById("goalPlus").onclick=()=>updateGoalControls(Math.min(8000,Number(goalAdjustInput.value||data.goal)+50));
-document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>updateGoalControls(b.dataset.goal));
+document.getElementById("goalMinus").onclick=()=>updateGoalControls(Math.max(goalLimits().min,Number(goalAdjustInput.value||toUnit(data.goal))-goalLimits().step));
+document.getElementById("goalPlus").onclick=()=>updateGoalControls(Math.min(goalLimits().max,Number(goalAdjustInput.value||toUnit(data.goal))+goalLimits().step));
+document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>updateGoalControls(toUnit(Number(b.dataset.goal))));
 document.getElementById("saveNewGoal").onclick=()=>{
-let goal=Number(goalAdjustInput.value);
-if(!validGoal(goal)){showToast("Choose a goal between 500 and 8,000 ml");return}
+let goal=Number(goalAdjustInput.value)===toUnit(data.goal)?data.goal:[2000,2500,3000,3500].find(g=>toUnit(g)===Number(goalAdjustInput.value))||fromUnit(goalAdjustInput.value);
+if(!validGoal(goal)){showToast("Choose a goal within "+document.getElementById("goalRange").textContent);return}
 if(goal<=1000||goal>=7000){
-if(!confirm("You've selected "+goal.toLocaleString()+" ml. Are you sure you want this as your daily goal?"))return
+if(!confirm("You've selected "+fmt(goal)+". Are you sure you want this as your daily goal?"))return
 }
 if(goal!==data.goal){
 lastGoalChange={goal:data.goal,history:structuredCloneSafe(data.goalHistory)};
 changeGoal(goal,false);
-showToast("Your daily goal is now "+goal.toLocaleString()+" ml 🎯")
+showToast("Your daily goal is now "+fmt(goal)+" 🎯")
 }else showToast("Your goal is unchanged");
 closeGoalEditor()
 };
@@ -1229,13 +1258,13 @@ if(!sex){showToast("Choose your sex");return}
 if(!(weight>=30&&weight<=250)){showToast("Enter a weight from 30 to 250 kg");return}
 data.sex=sex;data.weight=weight;saveData();
 planGoal=Math.min(3700,Math.max(1500,Math.round(weight*(sex==="male"?35:31)/50)*50));
-const times=["7:00 am","9:00 am","11:00 am","1:00 pm","3:00 pm","5:00 pm","7:00 pm","9:00 pm"],each=Math.round(planGoal/times.length/10)*10;
+const times=["7:00 am","9:00 am","11:00 am","1:00 pm","3:00 pm","5:00 pm","7:00 pm","9:00 pm"],each=planGoal/times.length;
 const box=document.getElementById("planResult");box.replaceChildren();
-const head=document.createElement("strong");head.textContent="Suggested goal: "+planGoal.toLocaleString()+" ml a day";box.appendChild(head);
-times.forEach(t=>{const row=document.createElement("div");row.textContent="💧 "+t+" · about "+each+" ml";box.appendChild(row)});
+const head=document.createElement("strong");head.textContent="Suggested goal: "+fmt(planGoal)+" a day";box.appendChild(head);
+times.forEach(t=>{const row=document.createElement("div");row.textContent="💧 "+t+" · about "+fmt(data.unit==="oz"?each:Math.round(each/10)*10);box.appendChild(row)});
 document.getElementById("usePlan").classList.remove("hidden")
 };
-document.getElementById("usePlan").onclick=()=>{changeGoal(planGoal,false);planOverlay.classList.remove("show");showToast("Your new goal is "+planGoal.toLocaleString()+" ml 🎯")};
+document.getElementById("usePlan").onclick=()=>{changeGoal(planGoal,false);planOverlay.classList.remove("show");showToast("Your new goal is "+fmt(planGoal)+" 🎯")};
 
 function showToast(message){
 let t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)
