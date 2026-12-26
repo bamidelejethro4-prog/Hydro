@@ -345,6 +345,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 .quick button b{font-size:15px}.quick button small{font-size:10px;color:var(--muted)}
 .quick .drink-water{border-color:#38bdf8}.quick .drink-tea{border-color:#65c466}.quick .drink-juice{border-color:#fb923c}.quick .drink-milk{border-color:#a5b4c8}.quick .drink-coffee{border-color:#b7835a}
 @media(min-width:1000px){#home .quick{margin-left:0}}
+.edit-entry{border:0;background:var(--soft);color:var(--blue2);border-radius:9px;padding:7px 9px;margin-left:8px;font-size:11px;font-weight:750}
 </style>
 </head>
 <body>
@@ -732,7 +733,7 @@ localStorage.setItem("hydro_last_reminder_"+currentUser.id,String(data.lastRemin
 if(!synced)return;
 const next=cloudShape(data),patch={},entries={};
 Object.keys(next).forEach(k=>{if(k!=="entries"&&JSON.stringify(next[k])!==JSON.stringify(synced[k]))patch[k]=next[k]});
-Object.keys(next.entries).forEach(id=>{if(!synced.entries[id])entries[id]=next.entries[id]});
+Object.keys(next.entries).forEach(id=>{if(JSON.stringify(synced.entries[id])!==JSON.stringify(next.entries[id]))entries[id]=next.entries[id]});
 Object.keys(synced.entries).forEach(id=>{if(!next.entries[id])entries[id]=fb.deleteField()});
 if(Object.keys(entries).length)patch.entries=entries;
 if(!Object.keys(patch).length)return;
@@ -874,15 +875,25 @@ while(days.has(dateKey(cursor))){count++;cursor.setDate(cursor.getDate()-1)}
 return count
 }
 const TIPS=["Keep a bottle where you can see it.","A glass with each meal is an easy habit.","Small sips through the day beat rushing at night.","Hot weather and exercise can mean you need more.","Thirst is a useful signal. Listen to it.","Logging right away keeps your history accurate."];
+function editEntry(id){
+const entry=data.entries.find(e=>e.id===id);if(!entry)return;
+const answer=prompt("New amount in "+data.unit+":",toUnit(entry.ml));
+if(answer===null)return;
+const ml=fromUnit(answer.trim());
+if(!(ml>0&&ml<=10000)){showToast("Enter a valid amount");return}
+data.entries=data.entries.map(e=>e.id===id?{...e,ml}:e);saveData();renderAll();showToast("Amount updated ✓")
+}
+function editButton(id){
+const b=document.createElement("button");b.className="edit-entry";b.textContent="✎ Edit";b.onclick=()=>editEntry(id);return b
+}
 function renderDashboard(total){
 document.getElementById("remaining").textContent=total>=data.goal?"Goal complete":fmt(data.goal-total)+" to go";
 const quick=document.getElementById("quickAdd");quick.replaceChildren();
-const each=data.presets[1]||data.presets[0];
 Object.entries(DRINKS).forEach(([id,[icon,name]])=>{
 const sum=todayEntries().filter(e=>(e.drink||"water")===id).reduce((a,e)=>a+e.ml,0);
-const b=document.createElement("button");b.className="drink-"+id;b.setAttribute("aria-label","Add "+fmt(each)+" of "+name);
-[["span",icon],["strong",name],["b",fmt(sum)],["small","Tap +"+fmt(each)]].forEach(([tag,text])=>{const part=document.createElement(tag);part.textContent=text;b.appendChild(part)});
-b.onclick=()=>{selectedDrink=id;addWater(each)};quick.appendChild(b)
+const b=document.createElement("button");b.className="drink-"+id;b.setAttribute("aria-label","Add "+name);
+[["span",icon],["strong",name],["b",fmt(sum)],["small","Tap to add"]].forEach(([tag,text])=>{const part=document.createElement(tag);part.textContent=text;b.appendChild(part)});
+b.onclick=()=>openWater(id);quick.appendChild(b)
 });
 document.getElementById("dailyTip").textContent=TIPS[Math.floor(Date.parse(dateKey())/86400000)%TIPS.length];
 const list=document.getElementById("timeline");list.replaceChildren();
@@ -890,7 +901,7 @@ const entries=[...todayEntries()].sort((a,b)=>b.time-a.time);
 if(!entries.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Your drinks will appear here.";list.appendChild(empty)}
 entries.slice(0,4).forEach(e=>{const drink=DRINKS[e.drink]||DRINKS.water,row=document.createElement("div");row.className="log-row";
 const left=document.createElement("span");left.className="log-name";left.textContent=drink[0]+" "+drink[1]+" · "+new Date(e.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-const right=document.createElement("span");right.className="log-amount";right.textContent="+"+fmt(e.ml);row.append(left,right);list.appendChild(row)});
+const right=document.createElement("span");right.className="log-amount";right.textContent="+"+fmt(e.ml);right.appendChild(editButton(e.id));row.append(left,right);list.appendChild(row)});
 const week=document.getElementById("weekPreview");week.replaceChildren();let logged=0,met=0;
 for(let i=6;i>=0;i--){
 const d=new Date();d.setDate(d.getDate()-i);const key=dateKey(d),sum=data.entries.filter(e=>e.date===key).reduce((a,e)=>a+e.ml,0),ratio=Math.min(1,sum/goalForDate(key));
@@ -923,7 +934,7 @@ wearOutfit();publishStreak()
 }
 
 const waterOverlay=document.getElementById("waterOverlay");
-function openWater(){applyUnit();selectedDrink="water";renderDrinks();renderPresets();waterOverlay.classList.add("show")}
+function openWater(drink){applyUnit();selectedDrink=DRINKS[drink]?drink:"water";document.getElementById("customAmount").value="";renderDrinks();renderPresets();waterOverlay.classList.add("show")}
 function closeWater(){waterOverlay.classList.remove("show")}
 document.getElementById("openAdd").onclick=openWater;
 document.getElementById("closeWater").onclick=closeWater;
@@ -999,7 +1010,7 @@ let right=document.createElement("div");right.style.cssText="display:flex;align-
 let amount=document.createElement("span");amount.className="log-amount";amount.textContent="+"+fmt(entry.ml);
 let remove=document.createElement("button");remove.className="delete-entry";remove.textContent="×";remove.setAttribute("aria-label","Delete entry");
 remove.onclick=()=>{data.entries=data.entries.filter(e=>e.id!==entry.id);saveData();renderAll();showToast("Entry deleted")};
-right.append(amount,remove);row.append(left,right);c.appendChild(row)
+right.append(amount,editButton(entry.id),remove);row.append(left,right);c.appendChild(row)
 })
 }
 
