@@ -433,10 +433,14 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 @keyframes rain{20%{opacity:1}to{transform:translateY(150px);opacity:0}}
 @keyframes jump{20%{transform:scale(1.1,.88)}45%{transform:translateY(-34px) rotate(-7deg)}65%{transform:translateY(0) scale(1.06,.93)}80%{transform:translateY(-12px) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.quick button span,.quick button.pop,.mascot.happy{animation:none}.bit,.rain,.ripple{display:none}}
+.splash{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#0b2a66,#1668e3);color:#fff}
+.splash.hidden{display:none}.splash img{width:96px;height:96px;border-radius:24px;animation:breathe 1.4s ease-in-out infinite}.splash strong{font-size:24px}.splash span{font-size:13px;opacity:.8}
+@keyframes breathe{50%{transform:scale(1.08)}}
 </style>
 </head>
 <body>
 <div class="phone">
+<div id="splash" class="splash hidden" role="status"><img src="logo-192.png" alt=""><strong>Wave Spring</strong><span>Opening your account…</span></div>
 <section id="authScreen" class="auth-screen hidden">
 <div class="brand"><div class="brand-icon">💧</div>Wave Spring</div>
 <svg class="auth-mascot" viewBox="0 0 280 300">
@@ -805,7 +809,7 @@ const messages={
 };
 return messages[err.code]||err.message||"Something went wrong. Please try again."
 }
-let premiumUntil=0,stopPremium=null,monthOffset=0;
+let splashTimer=0,premiumUntil=0,stopPremium=null,monthOffset=0;
 function isPremium(){return currentUser?.type==="account"&&premiumUntil>Date.now()}
 /* Membership is read only here. Database rules stop users from writing it. */
 function watchPremium(uid){
@@ -819,7 +823,7 @@ function stopCloud(){if(stopSync)stopSync();if(stopPremium)stopPremium();stopSyn
 function handleAuthChange(user){
 if(localStorage.getItem(STORAGE.session)==="guest")return;
 stopCloud();
-if(!user){if(currentUser){data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}return}
+if(!user){const waiting=localStorage.getItem("hydro_account");localStorage.removeItem("hydro_account");if(currentUser||waiting){data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}return}
 const ref=fb.doc(fb.db,"users",user.uid);
 showAuthMessage("Loading your records...","success");
 watchPremium(user.uid);
@@ -845,6 +849,7 @@ else{currentUser=account;applyTheme();renderHome();renderStats();if(!document.ge
 },syncFailed)
 }
 function syncFailed(){
+if(!currentUser&&!document.getElementById("splash").classList.contains("hidden"))showAuth("signin");
 const message="Could not sync your records. Check your internet and try again.";
 if(currentUser)showToast("Could not sync your records");else showAuthMessage(message)
 }
@@ -885,7 +890,7 @@ const f=await this.setRemember(remember);
 await f.signInWithEmailAndPassword(f.auth,email.trim(),password)
 },
 continueAsGuest(){stopCloud();if(fb&&fb.auth.currentUser)fb.signOut(fb.auth);localStorage.setItem(STORAGE.session,"guest");return{type:"guest",id:"guest"}},
-signOut(){stopCloud();localStorage.removeItem(STORAGE.session);if(fb)fb.signOut(fb.auth).catch(()=>{})},
+signOut(){localStorage.removeItem("hydro_account");stopCloud();localStorage.removeItem(STORAGE.session);if(fb)fb.signOut(fb.auth).catch(()=>{})},
 async requestPasswordReset(email){
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))throw Error("Enter a valid email address.");
 const f=await loadFirebase();
@@ -897,6 +902,7 @@ function passwordRules(p){return p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&
 
 function activateUser(user){
 currentUser=user;
+hideSplash();if(user.type==="account")localStorage.setItem("hydro_account","1");
 if(user.type==="guest")data=loadAccountData("guest");
 document.getElementById("authScreen").classList.add("hidden");
 document.getElementById("appScreen").classList.remove("hidden");
@@ -906,6 +912,7 @@ if(!data.onboarded&&!data.entries.length)openSetup();else closeSetup();
 updateBell();setTimeout(()=>{runPendingAction();checkHydrationReminder();pushSync()},800)
 }
 function showAuth(mode="signin",message=""){
+hideSplash();
 currentUser=null;
 closeSetup();
 document.body.classList.remove("dark");
@@ -974,7 +981,7 @@ stopCloud();stopped=true;
 await fb.deleteDoc(boardRef(user.uid));
 await fb.deleteDoc(fb.doc(fb.db,"users",user.uid));
 await pushStop();await fb.deleteUser(user);
-localStorage.removeItem("hydro_last_reminder_"+user.uid);localStorage.removeItem(STORAGE.session);
+localStorage.removeItem("hydro_last_reminder_"+user.uid);localStorage.removeItem(STORAGE.session);localStorage.removeItem("hydro_account");
 data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("Your account was deleted")
 }catch(err){
 fail(friendlyError(err)+(stopped?" Reload the page and try again.":""))
@@ -1876,11 +1883,16 @@ document.getElementById("closeMascots").onclick=()=>mascotOverlay.classList.remo
 function showToast(message){
 let t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)
 }
+function hideSplash(){clearTimeout(splashTimer);document.getElementById("splash").classList.add("hidden")}
 function renderAll(){renderHome();renderStats();renderSettings()}
 function initialize(){
 if(localStorage.getItem(STORAGE.session)==="guest")activateUser({type:"guest",id:"guest"});
-else showAuth("signin");
-loadFirebase().catch(err=>{if(!currentUser)showAuthMessage(err.message)})
+else if(localStorage.getItem("hydro_account")){
+/* Already signed in on this device: skip the sign in page. */
+document.getElementById("splash").classList.remove("hidden");
+splashTimer=setTimeout(()=>{if(!currentUser)showAuth("signin","This is taking too long. Check your internet, then reopen the app.")},15000)
+}else showAuth("signin");
+loadFirebase().catch(err=>{if(!currentUser){if(!document.getElementById("splash").classList.contains("hidden"))showAuth("signin");showAuthMessage(err.message)}})
 }
 initialize();
 navigator.serviceWorker?.register("sw.js").catch(()=>{});

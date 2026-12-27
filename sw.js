@@ -1,4 +1,4 @@
-const CACHE="hydro-v18";
+const CACHE="hydro-v19";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 /* Internet first, so updates show up; saved copy when offline. */
