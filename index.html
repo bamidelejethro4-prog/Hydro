@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-192.png">
 <link rel="apple-touch-icon" href="logo-192.png">
-<title>Hydro — Water Tracker</title>
+<title>Wave Spring — Water Tracker</title>
 <style>
 :root{
 --blue:#16b6dc;--blue2:#079fc8;--ice:#eafaff;--green:#7acb32;
@@ -438,7 +438,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <body>
 <div class="phone">
 <section id="authScreen" class="auth-screen hidden">
-<div class="brand"><div class="brand-icon">💧</div>Hydro</div>
+<div class="brand"><div class="brand-icon">💧</div>Wave Spring</div>
 <svg class="auth-mascot" viewBox="0 0 280 300">
 <path d="M137 68C100 14 45 25 35 47C67 80 108 92 137 68Z" fill="#8bd83b"/>
 <path d="M139 67C173 14 224 26 240 48C208 80 168 91 139 67Z" fill="#55bf2d"/>
@@ -449,7 +449,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <path d="M119 148Q126 138 134 148M151 148Q159 138 167 148" stroke="#25351b" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path d="M129 159Q141 174 155 159" stroke="#4a761b" stroke-width="3" fill="none" stroke-linecap="round"/>
 </svg>
-<h1 class="auth-heading" id="authHeading">Welcome to Hydro 💧</h1>
+<h1 class="auth-heading" id="authHeading">Welcome to Wave Spring 💧</h1>
 <p class="auth-subtitle" id="authSubtitle">Your daily hydration journey starts here. Let's build healthier habits together.</p>
 <div class="auth-card">
 <div class="auth-tabs">
@@ -470,7 +470,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <div class="field-group"><label for="confirmPassword">Confirm password</label><input class="field" id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" required></div>
 <div class="field-group"><label for="registerGoal">Your daily goal (ml)</label><input class="field" id="registerGoal" type="number" min="500" max="8000" step="50" value="2500" required><small style="color:#999;font-size:11px">You can choose any goal from 500 to 8,000 ml.</small></div>
 <button class="primary" id="registerButton" type="submit">Create My Account</button>
-<div class="auth-footer">Your goal can be changed anytime in Hydro settings.</div>
+<div class="auth-footer">Your goal can be changed anytime in Wave Spring settings.</div>
 </form>
 </div>
 <button class="guest-button" id="guestButton" type="button">Continue as <span>Guest →</span></button>
@@ -542,7 +542,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 </section>
 
 <section class="screen" id="premium">
-<h1 class="page-heading">Hydro Premium 👑</h1><p class="page-sub" id="planStatus">You are on Hydro Free.</p>
+<h1 class="page-heading">Wave Spring Premium 👑</h1><p class="page-sub" id="planStatus">You are on Wave Spring Free.</p>
 <div class="card"><div class="card-title">Free and Premium</div><div id="compare"></div></div>
 <div class="card" id="premiumLocked"><div class="card-title">🔒 Premium exclusive</div><div class="setting-desc" style="font-size:13px;line-height:1.7">See a month of progress at a glance, compare it with last month and download your full history. Payments are not open yet. Your free features stay as they are.</div></div>
 <div class="card hidden" id="premiumTools"><div class="card-title">Monthly Calendar</div>
@@ -552,7 +552,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 </section>
 
 <section class="screen" id="alerts">
-<h1 class="page-heading">Smart Reminders 🔔</h1><p class="page-sub">Reminders arrive while Hydro is open or recently in the background. A closed app cannot remind you yet.</p>
+<h1 class="page-heading">Smart Reminders 🔔</h1><p class="page-sub">Reminders arrive while Wave Spring is open or recently in the background. A closed app cannot remind you yet.</p>
 <div class="card hero"><div class="hero-wave"></div><small>NEXT REMINDER</small><strong id="nextReminder">Off</strong><span id="paceText"></span>
 <div class="hero-actions"><button id="logNow">💧 Log water</button><button id="snoozeNow">😴 Snooze</button></div></div>
 <div class="card"><div class="card-title">Inbox</div><div class="history-dots" id="historyDots"></div><div id="inbox"></div><button class="secondary-button" id="clearInbox">Clear inbox</button></div>
@@ -588,7 +588,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <div class="card"><div class="card-title">Make them yours</div>
 <div class="setting-row"><div class="setting-name">Personality</div><select class="field slim" id="nPersonality"><option value="friendly">Friendly</option><option value="funny">Funny</option><option value="calm">Calm</option><option value="coach">Coach</option></select></div>
 <div class="setting-row"><div class="setting-name">Snooze for</div><select class="field slim" id="nSnooze"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></div>
-<div class="setting-row"><div><div class="setting-name">Sound</div><div class="setting-desc">Plays while Hydro is open</div></div><select class="field slim" id="nSound"><option value="none">Silent</option><option value="drop">Water drop</option><option value="bell">Bell</option></select></div>
+<div class="setting-row"><div><div class="setting-name">Sound</div><div class="setting-desc">Plays while Wave Spring is open</div></div><select class="field slim" id="nSound"><option value="none">Silent</option><option value="drop">Water drop</option><option value="bell">Bell</option></select></div>
 <div class="setting-row"><div><div class="setting-name">Smart timing</div><div class="setting-desc">Sooner when you're behind, later when ahead</div></div><input class="toggle" id="nAdaptive" type="checkbox"></div>
 <div class="setting-row"><div><div class="setting-name">Hot weather tips</div><div class="setting-desc">Sends your approximate location to Open-Meteo</div></div><input class="toggle" id="nWeather" type="checkbox"></div>
 </div>
@@ -597,7 +597,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 </section>
 
 <section class="screen" id="settings">
-<h1 class="page-heading">Settings ⚙️</h1><p class="page-sub">Make Hydro yours.</p>
+<h1 class="page-heading">Settings ⚙️</h1><p class="page-sub">Make Wave Spring yours.</p>
 <div class="profile-card"><div class="profile-top"><div class="avatar" id="profileAvatar">G</div><div style="min-width:0"><div class="profile-name" id="profileName">Guest</div><div class="profile-email" id="profileEmail">Guest account</div><div class="profile-tag" id="profileTag">GUEST MODE</div></div></div><div class="profile-actions"><button id="switchAccount">Switch Account</button><button id="signOutButton">Sign Out</button></div></div>
 <div class="card">
 <div class="card-title">Personalization</div>
@@ -619,7 +619,7 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <button class="danger-button" id="deleteAccount">Delete My Account</button>
 <div style="text-align:center;margin-top:14px"><a href="privacy.html" style="color:#079fc8;font-size:12px">Privacy Policy</a></div>
 </div>
-<div style="text-align:center;color:#aaa;font-size:11px;margin:10px 0 20px">HYDRO · Stay hydrated 💧</div>
+<div style="text-align:center;color:#aaa;font-size:11px;margin:10px 0 20px">WAVE SPRING · Stay hydrated 💧</div>
 </section>
 </section>
 </div>
@@ -631,10 +631,10 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13A7.5 7.5 0 0 0 19.4 11L21 9.7L19.5 7.1L17.5 7.8A7.5 7.5 0 0 0 15.8 6.8L15.5 4.7H12.5L12.2 6.8A7.5 7.5 0 0 0 10.5 7.8L8.5 7.1L7 9.7L8.6 11A7.5 7.5 0 0 0 8.6 13L7 14.3L8.5 16.9L10.5 16.2A7.5 7.5 0 0 0 12.2 17.2L12.5 19.3H15.5L15.8 17.2A7.5 7.5 0 0 0 17.5 16.2L19.5 16.9L21 14.3Z"/><circle cx="14" cy="12" r="2.7" fill="white"/></svg><small>Settings</small></button>
 </nav>
 
-<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Add a drink 💧</h2><p>Every sip brings you closer to your goal.</p><div id="drinkPicker" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px"></div><div class="presets" id="presets"></div><div class="pour"><div class="pour-glass"><div id="pourFill"></div></div>
+<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Add a drink 💧</h2><p>Every sip brings you closer to your goal.</p><div id="drinkPicker" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px"></div><div class="pour"><div class="pour-glass"><div id="pourFill"></div></div>
 <div class="pour-number"><input id="customAmount" type="number" inputmode="decimal" aria-label="Amount"><label for="customAmount" id="customLabel">ml</label></div>
 <div class="pour-side"><button type="button" id="pourPlus" aria-label="More">+</button><div class="pour-track"><input id="pourSlider" type="range" aria-label="Amount slider"></div><button type="button" id="pourMinus" aria-label="Less">−</button></div></div>
-<button class="save-button" id="addCustom">Add drink</button><button class="close-modal" id="closeWater">Cancel</button></div></div>
+<button class="save-button" id="addCustom">Add drink</button><div class="presets" style="margin-top:12px" id="presets"></div><button class="close-modal" id="closeWater">Cancel</button></div></div>
 
 <div class="overlay" id="goalOverlay"><div class="drawer">
 <div class="handle"></div><h2>Set your daily goal 🎯</h2>
@@ -978,7 +978,7 @@ data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("Your accoun
 fail(friendlyError(err)+(stopped?" Reload the page and try again.":""))
 }finally{setLoading(button,false)}
 };
-document.getElementById("guestButton").onclick=()=>{activateUser(authService.continueAsGuest());showToast("Welcome to Hydro!")};
+document.getElementById("guestButton").onclick=()=>{activateUser(authService.continueAsGuest());showToast("Welcome to Wave Spring!")};
 
 const forgotOverlay=document.getElementById("forgotOverlay");
 document.getElementById("forgotButton").onclick=()=>{document.getElementById("forgotEmail").value=document.getElementById("loginEmail").value;document.getElementById("forgotResult").replaceChildren();forgotOverlay.classList.add("show")};
@@ -1059,7 +1059,7 @@ const lastDrink=Math.max(0,...todayEntries().map(e=>e.time));
 const sad=total===0||(total<data.goal&&!isQuietTime()&&Date.now()-lastDrink>=2*60*60*1000);
 document.getElementById("faceThirsty").classList.toggle("hidden",!sad);
 document.getElementById("faceHappy").classList.toggle("hidden",sad);
-if(sad&&total>0)document.getElementById("greeting").textContent=`Hydro misses you, ${data.name}. Time for a sip 🥺`;
+if(sad&&total>0)document.getElementById("greeting").textContent=`Wave Spring misses you, ${data.name}. Time for a sip 🥺`;
 document.getElementById("faceParty").classList.toggle("hidden",total<data.goal);
 wearOutfit();publishStreak()
 }
@@ -1257,7 +1257,7 @@ closeGoalEditor()
 function leaveAccount(){
 saveData();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("You have signed out")
 }
-document.getElementById("signOutButton").onclick=()=>{if(confirm("Sign out of Hydro?"))leaveAccount()};
+document.getElementById("signOutButton").onclick=()=>{if(confirm("Sign out of Wave Spring?"))leaveAccount()};
 document.getElementById("switchAccount").onclick=()=>{if(confirm("Switch accounts? Your current data will be saved.")){saveData();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}};
 
 /* HYDRO NOTIFICATION SYSTEM */
@@ -1296,12 +1296,12 @@ return;
 }
 if(Notification.permission==="granted"){
 el.textContent=data.reminder
-?"Notifications are allowed. Reminders run while Hydro is open."
+?"Notifications are allowed. Reminders run while Wave Spring is open."
 :"Notifications are allowed. Turn on reminders to start.";
 }else if(Notification.permission==="denied"){
 el.textContent="Notifications are blocked by your browser. Change the permission in your browser or device settings.";
 }else{
-el.textContent="Allow notifications first. Hydro will ask for permission when you tap the button.";
+el.textContent="Allow notifications first. Wave Spring will ask for permission when you tap the button.";
 }
 }
 function timeToMinutes(value){
@@ -1335,7 +1335,7 @@ if(Notification.permission!=="granted"){
 let allowed=await requestNotificationPermission();
 if(!allowed)return;
 }
-let sent=await sendHydroNotification("Hydro 💧",pick(VOICES[data.personality]));
+let sent=await sendHydroNotification("Wave Spring 💧",pick(VOICES[data.personality]));
 if(sent)showToast("Test notification sent!");
 else showToast("This browser could not display the notification.");
 }
@@ -1343,7 +1343,7 @@ else showToast("This browser could not display the notification.");
 const diag={lastCheck:0,lastSent:0,error:""};
 const CATEGORIES={reminder:"Water reminders",progress:"Progress (25, 50, 75, 100%)",achievement:"Achievements and streaks",briefing:"Morning and evening briefings",weather:"Hot weather tips",report:"Weekly report"};
 const VOICES={
-friendly:["Time for a little water 💧","A quick sip would be lovely.","Hydro is cheering for you. Drink up!"],
+friendly:["Time for a little water 💧","A quick sip would be lovely.","Wave Spring is cheering for you. Drink up!"],
 funny:["Your kidneys are calling 📞","Even your plants drink more than this 🌱","Water you waiting for? 💧","Plot twist: that tiredness might be thirst 👀"],
 calm:["Pause, breathe and take a sip.","A quiet moment for some water.","Whenever you're ready, have a little water."],
 coach:["Stay on pace. Drink now 💪","Small sips win the day. Go!","You set a goal. Take the next step."]
@@ -1400,7 +1400,7 @@ if(!data.lastReminder){data.lastReminder=now;saveData();return}
 if(now<nextReminderTime())return;
 const missed=now-data.lastReminder>reminderMinutes()*120000;
 data.lastReminder=now;data.snoozeUntil=0;
-if(!notify("reminder",missed?"Welcome back 👋":"Hydro 💧",missed?"You may have missed a reminder. "+fmt(Math.max(0,data.goal-todayTotal()))+" to go today.":pick(VOICES[data.personality])))saveData()
+if(!notify("reminder",missed?"Welcome back 👋":"Wave Spring 💧",missed?"You may have missed a reminder. "+fmt(Math.max(0,data.goal-todayTotal()))+" to go today.":pick(VOICES[data.personality])))saveData()
 }
 function progressCheck(){
 const share=todayTotal()/data.goal,today=dateKey(),reached=[100,75,50,25].find(p=>share*100>=p);
@@ -1464,7 +1464,7 @@ const permission=notificationSupported()?Notification.permission:"not supported"
 const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
 const d=document.getElementById("diagnostics");d.replaceChildren();
 ["Permission: "+permission,"Background helper: "+(navigator.serviceWorker?.controller?"ready":"not ready, reload once"),"Installed on home screen: "+(installed?"yes":"no"),"Time zone: "+Intl.DateTimeFormat().resolvedOptions().timeZone,"Last check: "+clock(diag.lastCheck),"Last phone notification: "+clock(diag.lastSent),diag.error?"Last problem: "+diag.error:"No problems recorded",
-permission==="denied"?"To fix: open your phone or browser settings, allow notifications for Hydro, then reload.":permission==="not supported"?"On iPhone, add Hydro to your Home Screen and open it from there. Messages still appear in the inbox.":""].filter(Boolean).forEach(line=>d.appendChild(make("div","",line)))
+permission==="denied"?"To fix: open your phone or browser settings, allow notifications for Wave Spring, then reload.":permission==="not supported"?"On iPhone, add Wave Spring to your Home Screen and open it from there. Messages still appear in the inbox.":""].filter(Boolean).forEach(line=>d.appendChild(make("div","",line)))
 }
 document.getElementById("openAlerts").onclick=()=>switchTab("alerts");
 document.getElementById("logNow").onclick=()=>{addWater(data.presets[1]||data.presets[0]);renderAlerts()};
@@ -1506,7 +1506,7 @@ const allowed=enabled&&notificationSupported()&&await requestNotificationPermiss
 data.reminder=enabled;
 if(enabled)data.lastReminder=Date.now();
 saveData();
-showToast(!enabled?"Water reminders paused":allowed?"Water reminders enabled 🔔":"Reminders will show inside Hydro only");
+showToast(!enabled?"Water reminders paused":allowed?"Water reminders enabled 🔔":"Reminders will show inside Wave Spring only");
 updateNotificationStatus();renderAlerts();
 };
 setInterval(checkHydrationReminder,30000);
@@ -1520,7 +1520,7 @@ if(document.visibilityState==="visible")checkHydrationReminder();
 });
 
 /* FUN EXTRAS */
-const FUNNY=["Your kidneys are calling 📞 Pick up with a glass of water.","Even your plants drink more than you today 🌱","Hydro is looking very thirsty. Help him out 🥺","Sip sip hooray! Time for water 🎉","Plot twist: that tiredness might be thirst 👀","Water you waiting for? 💧"];
+const FUNNY=["Your kidneys are calling 📞 Pick up with a glass of water.","Even your plants drink more than you today 🌱","Wave Spring is looking very thirsty. Help him out 🥺","Sip sip hooray! Time for water 🎉","Plot twist: that tiredness might be thirst 👀","Water you waiting for? 💧"];
 function funnyReminder(){return FUNNY[Math.floor(Math.random()*FUNNY.length)]}
 function confetti(){
 if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -1681,7 +1681,7 @@ data.friends=[...data.friends,code];saveData();input.value="";renderLeaderboard(
 /* PREMIUM */
 function renderPremium(){
 const active=isPremium();
-document.getElementById("planStatus").textContent=active?"👑 Premium member until "+new Date(premiumUntil).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):currentUser?.type==="guest"?"You are a guest. Create an account to be able to get Premium.":"You are on Hydro Free.";
+document.getElementById("planStatus").textContent=active?"👑 Premium member until "+new Date(premiumUntil).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):currentUser?.type==="guest"?"You are a guest. Create an account to be able to get Premium.":"You are on Wave Spring Free.";
 const table=document.getElementById("compare");table.replaceChildren();
 [["Log drinks and set goals",true],["Reminders while open",true],["Streaks, badges and friends",true],["Water plan and outfits",true],["Monthly calendar",false],["Month comparison",false],["History download",false]].forEach(([name,free])=>{
 const row=document.createElement("div");row.className="log-row";
@@ -1714,11 +1714,11 @@ document.getElementById("nextMonth").onclick=()=>{monthOffset++;renderPremium()}
 document.getElementById("exportData").onclick=()=>{
 if(!isPremium()){renderPremium();return}
 const rows=["date,time,drink,ml",...[...data.entries].sort((a,b)=>a.time-b.time).map(e=>[e.date,new Date(e.time).toTimeString().slice(0,5),DRINKS[e.drink]?e.drink:"water",Math.round(e.ml)].join(","))];
-const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));link.download="hydro-history.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));link.download="wave-spring-history.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 };
 /* SETUP JOURNEY */
 const STEPS=[
-{key:"motive",title:"Hi, I'm Hydro! 👋",text:"What brings you here?",options:[["habit","🌱","Build a daily habit",""],["remember","⏰","Remember to drink",""],["active","🏃","Keep up when I'm active",""],["swap","🔄","Choose water more often",""]]},
+{key:"motive",title:"Hi, I'm Wave Spring! 👋",text:"What brings you here?",options:[["habit","🌱","Build a daily habit",""],["remember","⏰","Remember to drink",""],["active","🏃","Keep up when I'm active",""],["swap","🔄","Choose water more often",""]]},
 {key:"sex",title:"About you",text:"Which should I use for your estimate?",options:[["female","👩","Female",""],["male","👨","Male",""]]},
 {key:"age",title:"Your age",text:"So the advice fits you.",number:{min:5,max:110,start:18,unit:"years"}},
 {key:"weight",title:"Your weight",text:"This shapes most of your goal.",number:{min:30,max:250,start:60,unit:"kg"}},
@@ -1776,7 +1776,7 @@ row.append(input,make("span","",limit.unit));wrap.append(row,slider);body.append
 STEPS.forEach((item,i)=>{
 if(!item.options&&!item.number||item.key==="commit")return;
 const chosen=item.number?answers[item.key]+" "+item.number.unit:(item.options.find(o=>o[0]===answers[item.key])||[])[2];
-const b=make("button","review-row");b.append(make("span","",item.number?item.title.replace("Your ","").replace(/^./,c=>c.toUpperCase()):item.title==="Hi, I'm Hydro! 👋"?"Your reason":item.title),make("strong","",chosen+" ›"));
+const b=make("button","review-row");b.append(make("span","",item.number?item.title.replace("Your ","").replace(/^./,c=>c.toUpperCase()):item.title==="Hi, I'm Wave Spring! 👋"?"Your reason":item.title),make("strong","",chosen+" ›"));
 b.onclick=()=>{returnToReview=true;step=i;drawStep()};body.appendChild(b)
 })
 }else{

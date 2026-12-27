@@ -1,6 +1,6 @@
 {
-  "name": "Hydro Water Tracker",
-  "short_name": "Hydro",
+  "name": "Wave Spring Water Tracker",
+  "short_name": "Wave Spring",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
