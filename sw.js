@@ -1,4 +1,4 @@
-const CACHE="hydro-v17";
+const CACHE="hydro-v18";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 /* Internet first, so updates show up; saved copy when offline. */
@@ -20,4 +20,10 @@ if(!open)return clients.openWindow(action?"./?action="+action:"./");
 if(action)open.postMessage({action});
 return open.focus()
 }))
+});
+/* Reminders sent while the app is closed */
+const MESSAGES=["Time for a little water 💧","A quick sip would be lovely.","Water you waiting for? 💧","Your mascot is getting thirsty 🥺","Small sips win the day 💪"];
+self.addEventListener("push",e=>{
+e.waitUntil(self.registration.showNotification("Wave Spring 💧",{body:MESSAGES[Math.floor(Math.random()*MESSAGES.length)],tag:"hydro-reminder",renotify:true,icon:"logo-192.png",
+actions:[{action:"log",title:"💧 Log water"},{action:"snooze",title:"😴 Snooze"}]}))
 });

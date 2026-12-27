@@ -552,9 +552,10 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 </section>
 
 <section class="screen" id="alerts">
-<h1 class="page-heading">Smart Reminders 🔔</h1><p class="page-sub">Reminders arrive while Wave Spring is open or recently in the background. A closed app cannot remind you yet.</p>
+<h1 class="page-heading">Smart Reminders 🔔</h1><p class="page-sub">Your messages, reminders and settings in one place.</p>
 <div class="card hero"><div class="hero-wave"></div><small>NEXT REMINDER</small><strong id="nextReminder">Off</strong><span id="paceText"></span>
 <div class="hero-actions"><button id="logNow">💧 Log water</button><button id="snoozeNow">😴 Snooze</button></div></div>
+<div class="card"><div class="card-title">Reminders when closed 📲</div><p class="setting-desc" id="pushState" style="margin-bottom:10px"></p><button class="save-button" id="pushButton">Turn on</button></div>
 <div class="card"><div class="card-title">Inbox</div><div class="history-dots" id="historyDots"></div><div id="inbox"></div><button class="secondary-button" id="clearInbox">Clear inbox</button></div>
 <div class="card">
 <div class="card-title">Hydration Reminders 🔔</div>
@@ -740,7 +741,8 @@ function saveAccountData(id,value){localStorage.setItem(id==="guest"?STORAGE.gue
 function saveData(){
 if(!currentUser)return;
 if(currentUser.type==="guest")saveAccountData("guest",data);
-else cloudSave()
+else cloudSave();
+clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushSync(),1500)
 }
 function loadAccountData(id){
 try{
@@ -901,7 +903,7 @@ document.getElementById("appScreen").classList.remove("hidden");
 document.getElementById("appNav").classList.remove("hidden");
 applyTheme();renderAll();switchTab("home");updateNotificationStatus();
 if(!data.onboarded&&!data.entries.length)openSetup();else closeSetup();
-updateBell();setTimeout(()=>{runPendingAction();checkHydrationReminder()},800)
+updateBell();setTimeout(()=>{runPendingAction();checkHydrationReminder();pushSync()},800)
 }
 function showAuth(mode="signin",message=""){
 currentUser=null;
@@ -971,7 +973,7 @@ await fb.reauthenticateWithCredential(user,fb.EmailAuthProvider.credential(user.
 stopCloud();stopped=true;
 await fb.deleteDoc(boardRef(user.uid));
 await fb.deleteDoc(fb.doc(fb.db,"users",user.uid));
-await fb.deleteUser(user);
+await pushStop();await fb.deleteUser(user);
 localStorage.removeItem("hydro_last_reminder_"+user.uid);localStorage.removeItem(STORAGE.session);
 data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("Your account was deleted")
 }catch(err){
@@ -1255,10 +1257,60 @@ closeGoalEditor()
 };
 
 function leaveAccount(){
-saveData();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("You have signed out")
+saveData();pushStop();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin");showToast("You have signed out")
 }
 document.getElementById("signOutButton").onclick=()=>{if(confirm("Sign out of Wave Spring?"))leaveAccount()};
-document.getElementById("switchAccount").onclick=()=>{if(confirm("Switch accounts? Your current data will be saved.")){saveData();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}};
+document.getElementById("switchAccount").onclick=()=>{if(confirm("Switch accounts? Your current data will be saved.")){saveData();pushStop();authService.signOut();currentUser=null;data=structuredCloneSafe(DEFAULT_DATA);showAuth("signin")}};
+
+/* CLOSED-APP REMINDERS (Cloudflare Worker) */
+const PUSH_URL="https://wave-spring-reminders.bamidelejethro4.workers.dev";
+let pushTimer=0,pushKey="",pushSignature="",pushProblem="",pushQueue=Promise.resolve();
+const pushSupported=()=>!!navigator.serviceWorker&&"PushManager" in window&&notificationSupported();
+const pushOn=()=>localStorage.getItem("hydro_push")==="1";
+const keyBytes=value=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function loadPushKey(){
+if(!pushKey){const info=await (await fetch(PUSH_URL+"/")).json();if(!info.ready)throw new Error(info.problem||"Reminder server is not ready");pushKey=info.publicKey}
+return pushKey
+}
+async function pushSend(path,body){
+const res=await fetch(PUSH_URL+path,{method:"POST",body:JSON.stringify(body),keepalive:true});
+if(!res.ok)throw new Error("Reminder server said "+res.status)
+}
+function pushSync(){pushQueue=pushQueue.then(doPushSync);return pushQueue}
+async function doPushSync(){
+if(!pushSupported()||!currentUser||(currentUser.type==="account"&&!synced))return;
+if(!data.reminder){await doPushStop();return}
+if(Notification.permission!=="granted")return;
+try{
+const worker=await navigator.serviceWorker.ready;
+let sub=await worker.pushManager.getSubscription();
+if(!sub)sub=await worker.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(await loadPushKey())});
+const body={endpoint:sub.endpoint,every:Math.min(480,Math.max(15,Math.round(data.reminderInterval||60))),wake:timeToMinutes(data.quietEnd),sleep:timeToMinutes(data.quietStart),
+tz:Intl.DateTimeFormat().resolvedOptions().timeZone,done:todayTotal()>=data.goal?dateKey():"",snoozeUntil:data.snoozeUntil||0};
+/* Only send when something changed, so the timer is not restarted for nothing. */
+const signature=JSON.stringify([body,data.entries.length,data.lastReminder,dateKey()]);
+if(signature!==pushSignature){await pushSend("/save",body);pushSignature=signature}
+localStorage.setItem("hydro_push","1");pushProblem=""
+}catch(error){pushProblem=String(error.message||error)}
+showPushState()
+}
+function pushStop(){clearTimeout(pushTimer);pushQueue=pushQueue.then(doPushStop);return pushQueue}
+async function doPushStop(){
+pushSignature="";
+if(!pushOn())return;
+localStorage.removeItem("hydro_push");
+try{
+const worker=await navigator.serviceWorker.getRegistration(),sub=worker&&await worker.pushManager.getSubscription();
+if(sub){await sub.unsubscribe();await pushSend("/remove",{endpoint:sub.endpoint})}
+}catch(error){pushProblem=String(error.message||error)}
+showPushState()
+}
+function showPushState(){
+const state=document.getElementById("pushState"),button=document.getElementById("pushButton");
+const on=pushOn()&&data.reminder;
+state.textContent=!pushSupported()?"Not available in this browser. On iPhone, add Wave Spring to your Home Screen and open it from there.":on?"On ✅ You'll be reminded even when Wave Spring is closed.":pushProblem?"Couldn't turn on: "+pushProblem:"Off. Tap the button to turn on.";
+button.classList.toggle("hidden",on||!pushSupported())
+}
 
 /* HYDRO NOTIFICATION SYSTEM */
 function notificationSupported(){
@@ -1296,7 +1348,7 @@ return;
 }
 if(Notification.permission==="granted"){
 el.textContent=data.reminder
-?"Notifications are allowed. Reminders run while Wave Spring is open."
+?"Notifications are allowed. Turn on reminders when closed under 🔔."
 :"Notifications are allowed. Turn on reminders to start.";
 }else if(Notification.permission==="denied"){
 el.textContent="Notifications are blocked by your browser. Change the permission in your browser or device settings.";
@@ -1367,7 +1419,7 @@ data.inbox=[{time:Date.now(),category,title,body,read:false},...data.inbox].slic
 saveData();updateBell();
 if(data.reminder&&!isQuietTime()){
 playSound();
-if(document.visibilityState!=="visible")sendHydroNotification(title,body,"hydro-"+category,category==="reminder");
+if(document.visibilityState!=="visible"){if(!(category==="reminder"&&pushOn()))sendHydroNotification(title,body,"hydro-"+category,category==="reminder")}
 else showToast(category==="reminder"?body:title)
 }
 if(document.getElementById("alerts").classList.contains("active"))renderAlerts();
@@ -1436,6 +1488,7 @@ function snooze(){data.snoozeUntil=Date.now()+data.snooze*60000;saveData();rende
 function updateBell(){const n=data.inbox.filter(x=>!x.read).length,b=document.getElementById("unread");b.textContent=n>9?"9+":n;b.classList.toggle("hidden",!n)}
 function openInbox(){if(data.inbox.some(x=>!x.read)){data.inbox=data.inbox.map(x=>({...x,read:true}));saveData()}updateBell();renderSettings();renderAlerts()}
 function renderAlerts(){
+showPushState();if(pushSupported())loadPushKey().catch(e=>{pushProblem=String(e.message||e);showPushState()});
 const clock=t=>t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"not yet";
 const next=document.getElementById("nextReminder");
 next.textContent=!data.reminder?"Off":todayTotal()>=data.goal?"Done for today 🎉":isQuietTime()?"After quiet hours":"About "+clock(Math.max(Date.now(),nextReminderTime()));
@@ -1466,6 +1519,12 @@ const d=document.getElementById("diagnostics");d.replaceChildren();
 ["Permission: "+permission,"Background helper: "+(navigator.serviceWorker?.controller?"ready":"not ready, reload once"),"Installed on home screen: "+(installed?"yes":"no"),"Time zone: "+Intl.DateTimeFormat().resolvedOptions().timeZone,"Last check: "+clock(diag.lastCheck),"Last phone notification: "+clock(diag.lastSent),diag.error?"Last problem: "+diag.error:"No problems recorded",
 permission==="denied"?"To fix: open your phone or browser settings, allow notifications for Wave Spring, then reload.":permission==="not supported"?"On iPhone, add Wave Spring to your Home Screen and open it from there. Messages still appear in the inbox.":""].filter(Boolean).forEach(line=>d.appendChild(make("div","",line)))
 }
+document.getElementById("pushButton").onclick=async()=>{
+pushProblem="";
+if(!await requestNotificationPermission()){pushProblem="Notifications are not allowed";showPushState();return}
+data.reminder=true;data.lastReminder=Date.now();saveData();updateNotificationStatus();
+await pushSync();renderAlerts()
+};
 document.getElementById("openAlerts").onclick=()=>switchTab("alerts");
 document.getElementById("logNow").onclick=()=>{addWater(data.presets[1]||data.presets[0]);renderAlerts()};
 document.getElementById("snoozeNow").onclick=snooze;
