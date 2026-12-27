@@ -1549,7 +1549,7 @@ if(pendingAction)history.replaceState(null,"",location.pathname);
 function runPendingAction(){
 if(!pendingAction||!currentUser||(currentUser.type==="account"&&!synced))return;
 const action=pendingAction;pendingAction=null;
-if(action==="log")addWater(data.presets[1]||data.presets[0]);else if(action==="snooze")snooze()
+if(action==="log")addWater(data.presets[1]||data.presets[0]);else if(action==="snooze")snooze();else if(action==="add")openWater("water");else if(action==="history")switchTab("stats")
 }
 navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.action){pendingAction=e.data.action;runPendingAction()}});
 document.getElementById("enableNotifications").onclick=requestNotificationPermission;
