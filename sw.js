@@ -1,4 +1,4 @@
-const CACHE="hydro-v20";
+const CACHE="hydro-v21";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 /* Internet first, so updates show up; saved copy when offline. */
@@ -13,7 +13,8 @@ return res
 });
 self.addEventListener("notificationclick",e=>{
 e.notification.close();
-const action=e.action;
+/* Tapping the reminder itself (the only choice on iPhone) opens Add a drink */
+const action=e.action||"add";
 e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
 const open=list.find(c=>c.url.startsWith(self.registration.scope));
 if(!open)return clients.openWindow(action?"./?action="+action:"./");
