@@ -1,4 +1,4 @@
-const CACHE="hydro-v12";
+const CACHE="hydro-v14";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 /* Internet first, so updates show up; saved copy when offline. */
@@ -13,5 +13,11 @@ return res
 });
 self.addEventListener("notificationclick",e=>{
 e.notification.close();
-e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>list.length?list[0].focus():clients.openWindow("./")))
+const action=e.action;
+e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+const open=list.find(c=>c.url.startsWith(self.registration.scope));
+if(!open)return clients.openWindow(action?"./?action="+action:"./");
+if(action)open.postMessage({action});
+return open.focus()
+}))
 });

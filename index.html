@@ -381,6 +381,31 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #22d
 .mascot-area{max-width:230px}
 .mood{position:absolute;right:0;top:0;font-size:40px}
 img.mascot{height:auto;aspect-ratio:1}
+.bell{border:0;position:relative;color:var(--ink)}.bell b{position:absolute;top:-4px;right:-3px;background:#ff5470;color:#fff;border-radius:20px;font-size:9px;padding:2px 6px}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#0b2a66,#1668e3);display:flex;flex-direction:column;gap:6px;border:0}
+body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
+.hero>*{position:relative}.hero strong{font-size:30px}.hero small{letter-spacing:1px;opacity:.75;font-size:10px}.hero span{font-size:12px;opacity:.9}
+.hero .hero-wave{position:absolute;left:-60%;top:55%;width:220%;height:220%;border-radius:43%;background:rgba(103,232,249,.22);animation:spin 11s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-actions{display:flex;gap:8px;margin-top:8px}.hero-actions button{flex:1;border:0;border-radius:13px;padding:12px;font-weight:800;background:rgba(255,255,255,.95);color:#0b2a66}
+.field.slim{width:auto;max-width:170px;padding:9px}
+.inbox-day{font-size:11px;font-weight:800;color:var(--muted);margin-top:12px}
+.history-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:10px}
+.history-dots span{padding:6px 0;border-radius:8px;background:var(--soft)}.history-dots span.on{background:#22b9dc;color:#fff}
+#alerts .card{width:100%}
+#waterOverlay .drawer{max-height:94vh;overflow-y:auto}
+.pour{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:16px;border-radius:24px;color:#fff;background:linear-gradient(160deg,#0b2a66,#1668e3)}
+.pour-glass{width:74px;height:150px;border:3px solid #fff;border-top:0;border-radius:6px 6px 22px 22px;overflow:hidden;display:flex;align-items:flex-end;flex:none}
+#pourFill{width:100%;background:#67e8f9;transition:height .15s}
+.pour-number{flex:1;text-align:center;min-width:0}
+.pour-number input{width:100%;background:none;border:0;color:#fff;text-align:center;font-size:52px;font-weight:800;padding:0;-moz-appearance:textfield}
+.pour-number input::-webkit-inner-spin-button{-webkit-appearance:none}
+.pour-number input:focus{outline:none;border-bottom:2px solid #8ee8ff}
+.pour-number label{color:#8ee8ff;font-size:18px;font-weight:700}
+.pour-side{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.pour-side button{width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:none;color:#fff;font-size:24px;line-height:1}
+.pour-track{width:42px;height:170px;position:relative}
+.pour-track input{position:absolute;width:170px;height:42px;left:-64px;top:64px;margin:0;transform:rotate(-90deg);accent-color:#67e8f9;touch-action:none}
 </style>
 </head>
 <body>
@@ -432,7 +457,7 @@ img.mascot{height:auto;aspect-ratio:1}
 <div class="goal-label">DAILY GOAL · <button id="editHomeGoal" style="border:0;background:none;color:#079fc8;font-size:11px;font-weight:800;padding:0">EDIT ✎</button></div>
 <div class="goal-value"><span id="goalDisplay">2,500 ml</span></div>
 </div>
-<div class="streak">🔥 <span id="streakDisplay">0 Day Streak</span></div>
+<div style="display:flex;gap:8px"><div class="streak">🔥 <span id="streakDisplay">0 Day Streak</span></div><button class="streak bell" id="openAlerts" aria-label="Reminders and inbox">🔔<b class="hidden" id="unread"></b></button></div>
 </div>
 <main class="main-content">
 <div class="progress-area">
@@ -498,21 +523,11 @@ img.mascot{height:auto;aspect-ratio:1}
 <button class="save-button" id="exportData">Download my history (CSV)</button></div>
 </section>
 
-<section class="screen" id="settings">
-<h1 class="page-heading">Settings ⚙️</h1><p class="page-sub">Make Hydro yours.</p>
-<div class="profile-card"><div class="profile-top"><div class="avatar" id="profileAvatar">G</div><div style="min-width:0"><div class="profile-name" id="profileName">Guest</div><div class="profile-email" id="profileEmail">Guest account</div><div class="profile-tag" id="profileTag">GUEST MODE</div></div></div><div class="profile-actions"><button id="switchAccount">Switch Account</button><button id="signOutButton">Sign Out</button></div></div>
-<div class="card">
-<div class="card-title">Personalization</div>
-<div class="setting-row"><div class="setting-name">Your name</div></div>
-<input class="field" id="nameInput" maxlength="40">
-<div class="setting-row"><div class="setting-name">Daily water goal</div><div style="font-size:11px;color:#079fc8" id="goalRange">500–8,000 ml</div></div>
-<input class="field" id="goalInput" type="number" min="500" max="8000" step="50">
-<div class="setting-row"><div class="setting-name">Quick-add presets</div></div>
-<input class="field" id="presetInput" placeholder="150, 250, 500">
-<button class="save-button" id="saveSettings">Save Changes</button>
-<button class="secondary-button" id="openPlanSettings">✨ My water plan</button>
-</div>
-
+<section class="screen" id="alerts">
+<h1 class="page-heading">Smart Reminders 🔔</h1><p class="page-sub">Reminders arrive while Hydro is open or recently in the background. A closed app cannot remind you yet.</p>
+<div class="card hero"><div class="hero-wave"></div><small>NEXT REMINDER</small><strong id="nextReminder">Off</strong><span id="paceText"></span>
+<div class="hero-actions"><button id="logNow">💧 Log water</button><button id="snoozeNow">😴 Snooze</button></div></div>
+<div class="card"><div class="card-title">Inbox</div><div class="history-dots" id="historyDots"></div><div id="inbox"></div><button class="secondary-button" id="clearInbox">Clear inbox</button></div>
 <div class="card">
 <div class="card-title">Hydration Reminders 🔔</div>
 <div class="setting-row">
@@ -542,6 +557,32 @@ img.mascot{height:auto;aspect-ratio:1}
 <div class="setting-desc" id="notificationStatus" style="line-height:1.6;margin-top:12px">Notifications have not been enabled yet.</div>
 </div>
 
+<div class="card"><div class="card-title">Make them yours</div>
+<div class="setting-row"><div class="setting-name">Personality</div><select class="field slim" id="nPersonality"><option value="friendly">Friendly</option><option value="funny">Funny</option><option value="calm">Calm</option><option value="coach">Coach</option></select></div>
+<div class="setting-row"><div class="setting-name">Snooze for</div><select class="field slim" id="nSnooze"><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></div>
+<div class="setting-row"><div><div class="setting-name">Sound</div><div class="setting-desc">Plays while Hydro is open</div></div><select class="field slim" id="nSound"><option value="none">Silent</option><option value="drop">Water drop</option><option value="bell">Bell</option></select></div>
+<div class="setting-row"><div><div class="setting-name">Smart timing</div><div class="setting-desc">Sooner when you're behind, later when ahead</div></div><input class="toggle" id="nAdaptive" type="checkbox"></div>
+<div class="setting-row"><div><div class="setting-name">Hot weather tips</div><div class="setting-desc">Sends your approximate location to Open-Meteo</div></div><input class="toggle" id="nWeather" type="checkbox"></div>
+</div>
+<div class="card"><div class="card-title">What to send</div><div id="nCategories"></div></div>
+<div class="card"><div class="card-title">Diagnostics 🩺</div><div id="diagnostics" class="setting-desc" style="line-height:2"></div></div>
+</section>
+
+<section class="screen" id="settings">
+<h1 class="page-heading">Settings ⚙️</h1><p class="page-sub">Make Hydro yours.</p>
+<div class="profile-card"><div class="profile-top"><div class="avatar" id="profileAvatar">G</div><div style="min-width:0"><div class="profile-name" id="profileName">Guest</div><div class="profile-email" id="profileEmail">Guest account</div><div class="profile-tag" id="profileTag">GUEST MODE</div></div></div><div class="profile-actions"><button id="switchAccount">Switch Account</button><button id="signOutButton">Sign Out</button></div></div>
+<div class="card">
+<div class="card-title">Personalization</div>
+<div class="setting-row"><div class="setting-name">Your name</div></div>
+<input class="field" id="nameInput" maxlength="40">
+<div class="setting-row"><div class="setting-name">Daily water goal</div><div style="font-size:11px;color:#079fc8" id="goalRange">500–8,000 ml</div></div>
+<input class="field" id="goalInput" type="number" min="500" max="8000" step="50">
+<div class="setting-row"><div class="setting-name">Quick-add presets</div></div>
+<input class="field" id="presetInput" placeholder="150, 250, 500">
+<button class="save-button" id="saveSettings">Save Changes</button>
+<button class="secondary-button" id="openPlanSettings">✨ My water plan</button>
+</div>
+
 <div class="card"><div class="card-title">App Preferences</div>
 <div class="setting-row"><div class="setting-name">Units</div><select class="field" id="unitSelect" style="width:auto"><option value="ml">ml</option><option value="oz">oz (US)</option></select></div>
 <div class="setting-row"><div class="setting-name">Theme</div><select class="field" id="themeSelect" style="width:auto"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Same as phone</option></select></div>
@@ -562,7 +603,10 @@ img.mascot{height:auto;aspect-ratio:1}
 <button data-tab="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13A7.5 7.5 0 0 0 19.4 11L21 9.7L19.5 7.1L17.5 7.8A7.5 7.5 0 0 0 15.8 6.8L15.5 4.7H12.5L12.2 6.8A7.5 7.5 0 0 0 10.5 7.8L8.5 7.1L7 9.7L8.6 11A7.5 7.5 0 0 0 8.6 13L7 14.3L8.5 16.9L10.5 16.2A7.5 7.5 0 0 0 12.2 17.2L12.5 19.3H15.5L15.8 17.2A7.5 7.5 0 0 0 17.5 16.2L19.5 16.9L21 14.3Z"/><circle cx="14" cy="12" r="2.7" fill="white"/></svg><small>Settings</small></button>
 </nav>
 
-<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Add a drink 💧</h2><p>Every sip brings you closer to your goal.</p><div id="drinkPicker" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px"></div><div class="presets" id="presets"></div><div class="custom-area"><label for="customAmount" id="customLabel">Custom amount (ml)</label><div class="custom-line"><input class="field" id="customAmount" type="number" min="1" max="10000" placeholder="Enter amount"><button id="addCustom">Add</button></div></div><button class="close-modal" id="closeWater">Cancel</button></div></div>
+<div class="overlay" id="waterOverlay"><div class="drawer"><div class="handle"></div><h2>Add a drink 💧</h2><p>Every sip brings you closer to your goal.</p><div id="drinkPicker" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px"></div><div class="presets" id="presets"></div><div class="pour"><div class="pour-glass"><div id="pourFill"></div></div>
+<div class="pour-number"><input id="customAmount" type="number" inputmode="decimal" aria-label="Amount"><label for="customAmount" id="customLabel">ml</label></div>
+<div class="pour-side"><button type="button" id="pourPlus" aria-label="More">+</button><div class="pour-track"><input id="pourSlider" type="range" aria-label="Amount slider"></div><button type="button" id="pourMinus" aria-label="Less">−</button></div></div>
+<button class="save-button" id="addCustom">Add drink</button><button class="close-modal" id="closeWater">Cancel</button></div></div>
 
 <div class="overlay" id="goalOverlay"><div class="drawer">
 <div class="handle"></div><h2>Set your daily goal 🎯</h2>
@@ -607,7 +651,7 @@ img.mascot{height:auto;aspect-ratio:1}
 const STORAGE={session:"hydro_session_v3",guest:"hydro_guest_data_v2",legacy:"hydro_tracker_v1"};
 const DEFAULT_DATA={
 name:"Friend",goal:2500,goalHistory:[],presets:[150,250,500],entries:[],
-onboarded:false,age:0,activity:"",climate:"",motive:"",sugar:"",coffee:"",produce:"",commit:0,mascot:"sprout",theme:"",unit:"ml",hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
+onboarded:false,age:0,activity:"",climate:"",motive:"",sugar:"",coffee:"",produce:"",commit:0,mascot:"sprout",personality:"friendly",snooze:15,sound:"none",adaptive:true,muted:[],inbox:[],sent:[],snoozeUntil:0,theme:"",unit:"ml",hat:"cap",sex:"",weight:0,friends:[],share:false,reminder:false,dark:false,reminderInterval:60,quietStart:"22:00",quietEnd:"07:00",lastReminder:0
 };
 const FIREBASE_VERSION="13.5.1";
 const firebaseConfig={
@@ -637,6 +681,14 @@ presets:Array.isArray(source.presets)?source.presets.filter(n=>Number.isInteger(
 entries:Array.isArray(source.entries)?source.entries.filter(e=>e&&typeof e.date==="string"&&Number.isFinite(e.ml)&&e.ml>0&&Number.isFinite(e.time)&&(typeof e.id==="string"||typeof e.id==="number")):[],
 reminder:!!source.reminder,dark:!!source.dark,
 unit:source.unit==="oz"?"oz":"ml",
+personality:["friendly","funny","calm","coach"].includes(source.personality)?source.personality:"friendly",
+snooze:[10,15,30,60].includes(source.snooze)?source.snooze:15,
+sound:["none","drop","bell"].includes(source.sound)?source.sound:"none",
+adaptive:source.adaptive!==false,
+muted:Array.isArray(source.muted)?source.muted.filter(x=>typeof x==="string"):[],
+inbox:Array.isArray(source.inbox)?source.inbox.filter(x=>x&&typeof x.title==="string"&&Number.isFinite(x.time)).slice(0,40):[],
+sent:Array.isArray(source.sent)?source.sent.filter(x=>typeof x==="string").slice(-80):[],
+snoozeUntil:Number.isFinite(source.snoozeUntil)?source.snoozeUntil:0,
 mascot:["sprout","droplet","hippo","axolotl"].includes(source.mascot)?source.mascot:"sprout",
 onboarded:!!source.onboarded,
 age:Number.isInteger(source.age)&&source.age>=5&&source.age<=110?source.age:0,
@@ -685,7 +737,7 @@ const limit=goalLimits(),range=limit.min+"–"+limit.max.toLocaleString()+" "+da
 ["goalInput","goalAdjustInput","goalSlider"].forEach(id=>Object.assign(document.getElementById(id),limit));
 document.getElementById("goalRange").textContent=range;
 document.getElementById("goalLabel").textContent="Your custom goal ("+range+")";
-document.getElementById("customLabel").textContent="Custom amount ("+data.unit+")";
+document.getElementById("customLabel").textContent=data.unit;
 document.querySelectorAll("[data-goal]").forEach(b=>b.textContent="💧 "+fmt(Number(b.dataset.goal)));
 document.getElementById("unitSelect").value=data.unit
 }
@@ -820,7 +872,8 @@ document.getElementById("authScreen").classList.add("hidden");
 document.getElementById("appScreen").classList.remove("hidden");
 document.getElementById("appNav").classList.remove("hidden");
 applyTheme();renderAll();switchTab("home");updateNotificationStatus();
-if(!data.onboarded&&!data.entries.length)openSetup();else closeSetup()
+if(!data.onboarded&&!data.entries.length)openSetup();else closeSetup();
+updateBell();setTimeout(()=>{runPendingAction();checkHydrationReminder()},800)
 }
 function showAuth(mode="signin",message=""){
 currentUser=null;
@@ -983,10 +1036,24 @@ wearOutfit();publishStreak()
 }
 
 const waterOverlay=document.getElementById("waterOverlay");
-function openWater(drink){applyUnit();selectedDrink=DRINKS[drink]?drink:"water";document.getElementById("customAmount").value="";renderDrinks();renderPresets();waterOverlay.classList.add("show")}
+function openWater(drink){applyUnit();selectedDrink=DRINKS[drink]?drink:"water";setupPour();renderDrinks();renderPresets();waterOverlay.classList.add("show")}
 function closeWater(){waterOverlay.classList.remove("show")}
 document.getElementById("openAdd").onclick=openWater;
 document.getElementById("closeWater").onclick=closeWater;
+const pourSlider=document.getElementById("pourSlider"),pourInput=document.getElementById("customAmount");
+const pourStep=()=>data.unit==="oz"?.5:10;
+function setPour(value){
+const max=Number(pourSlider.max),v=Math.min(max,Math.max(0,Math.round(value*10)/10));
+pourSlider.value=v;pourInput.value=v;drawPour(v)
+}
+function drawPour(v){document.getElementById("pourFill").style.height=Math.min(100,v/Number(pourSlider.max)*100)+"%"}
+function setupPour(){
+Object.assign(pourSlider,{min:0,max:data.unit==="oz"?34:1000,step:pourStep()});setPour(data.unit==="oz"?8.5:250)
+}
+pourSlider.oninput=()=>setPour(Number(pourSlider.value));
+pourInput.oninput=()=>{pourSlider.value=pourInput.value;drawPour(Number(pourInput.value)||0)};
+document.getElementById("pourPlus").onclick=()=>setPour(Number(pourInput.value||0)+pourStep());
+document.getElementById("pourMinus").onclick=()=>setPour(Number(pourInput.value||0)-pourStep());
 waterOverlay.addEventListener("click",e=>{if(e.target===waterOverlay)closeWater()});
 function renderDrinks(){
 const box=document.getElementById("drinkPicker");box.replaceChildren();
@@ -1003,11 +1070,11 @@ function addWater(amount){
 amount=Math.floor(Number(amount));
 if(!Number.isFinite(amount)||amount<=0||amount>10000){showToast("Enter a valid amount");return}
 data.entries.push({id:crypto.randomUUID(),date:dateKey(),time:Date.now(),ml:amount,drink:selectedDrink});
-saveData();closeWater();renderAll();celebrate();
+saveData();closeWater();renderAll();celebrate();progressCheck();
 if(todayTotal()>=data.goal&&todayTotal()-amount<data.goal){confetti();showToast("Goal reached! 🎉")}
 else showToast("+"+fmt(amount)+" added! "+DRINKS[selectedDrink][0])
 }
-document.getElementById("addCustom").onclick=()=>{let i=document.getElementById("customAmount");addWater(fromUnit(i.value));i.value=""};
+document.getElementById("addCustom").onclick=()=>{let i=document.getElementById("customAmount");addWater(fromUnit(i.value))};
 document.getElementById("customAmount").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addCustom").click()});
 function celebrate(){
 let m=document.getElementById(MASCOTS[data.mascot]?.art?"mascotImg":"mascot");m.classList.remove("happy");void m.offsetWidth;m.classList.add("happy");
@@ -1025,7 +1092,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>switchTab(b.da
 function switchTab(tab){
 document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===tab));
 document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
-if(tab==="stats"){renderStats();renderLeaderboard()}if(tab==="settings")renderSettings();if(tab==="premium")renderPremium()
+if(tab==="stats"){renderStats();renderLeaderboard()}if(tab==="settings")renderSettings();if(tab==="premium")renderPremium();if(tab==="alerts")openInbox()
 }
 
 function renderStats(){renderChart();renderLog();renderBadges();renderOutfits();renderFriendControls()}
@@ -1215,15 +1282,15 @@ if(start===end)return false;
 if(start>end)return current>=start||current<end;
 return current>=start&&current<end;
 }
-async function sendHydroNotification(title,body){
+async function sendHydroNotification(title,body,tag="hydro-water-reminder",actions=true){
 if(!notificationSupported()||Notification.permission!=="granted")return false;
-const options={body,tag:"hydro-water-reminder",icon:"logo-192.png"};
+const options={body,tag,icon:"logo-192.png"};
 try{
-const worker="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null;
-if(worker)await worker.showNotification(title,options);
+const worker=await navigator.serviceWorker?.getRegistration();
+if(worker){if(actions)options.actions=[{action:"log",title:"💧 Log water"},{action:"snooze",title:"😴 Snooze"}];await worker.showNotification(title,options)}
 else new Notification(title,options);
-return true
-}catch(error){return false}
+diag.lastSent=Date.now();return true
+}catch(error){diag.error=String(error.message||error);return false}
 }
 async function testHydroNotification(){
 if(!notificationSupported()){
@@ -1234,28 +1301,157 @@ if(Notification.permission!=="granted"){
 let allowed=await requestNotificationPermission();
 if(!allowed)return;
 }
-let sent=await sendHydroNotification("Hydro 💧",funnyReminder());
+let sent=await sendHydroNotification("Hydro 💧",pick(VOICES[data.personality]));
 if(sent)showToast("Test notification sent!");
 else showToast("This browser could not display the notification.");
 }
-async function checkHydrationReminder(){
-if(!currentUser||!data.reminder)return;
-if(!notificationSupported()||Notification.permission!=="granted")return;
-if(isQuietTime()||todayTotal()>=data.goal)return;
-let interval=(Number(data.reminderInterval)||60)*60*1000;
-let now=Date.now();
-if(!data.lastReminder){
-data.lastReminder=now;
-saveData();
-return;
+/* SMART REMINDERS */
+const diag={lastCheck:0,lastSent:0,error:""};
+const CATEGORIES={reminder:"Water reminders",progress:"Progress (25, 50, 75, 100%)",achievement:"Achievements and streaks",briefing:"Morning and evening briefings",weather:"Hot weather tips",report:"Weekly report"};
+const VOICES={
+friendly:["Time for a little water 💧","A quick sip would be lovely.","Hydro is cheering for you. Drink up!"],
+funny:["Your kidneys are calling 📞","Even your plants drink more than this 🌱","Water you waiting for? 💧","Plot twist: that tiredness might be thirst 👀"],
+calm:["Pause, breathe and take a sip.","A quiet moment for some water.","Whenever you're ready, have a little water."],
+coach:["Stay on pace. Drink now 💪","Small sips win the day. Go!","You set a goal. Take the next step."]
+};
+const pick=list=>list[Math.floor(Math.random()*list.length)];
+function playSound(){
+if(data.sound==="none")return;
+try{
+const audio=new (window.AudioContext||window.webkitAudioContext)(),osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
+osc.connect(gain);gain.connect(audio.destination);
+if(data.sound==="drop"){osc.frequency.setValueAtTime(900,t);osc.frequency.exponentialRampToValueAtTime(300,t+.18)}else osc.frequency.value=1320;
+gain.gain.setValueAtTime(.2,t);gain.gain.exponentialRampToValueAtTime(.001,t+(data.sound==="drop"?.25:.9));
+osc.start(t);osc.stop(t+1);osc.onended=()=>audio.close()
+}catch(e){}
 }
-if(now-data.lastReminder<interval)return;
-let sent=await sendHydroNotification("Hydro 💧",funnyReminder());
-if(sent){
-data.lastReminder=now;
-saveData();
+/* Records a message once. key stops the same one being sent twice. */
+function notify(category,title,body,key){
+if(data.muted.includes(category)||(key&&data.sent.includes(key)))return false;
+if(key)data.sent=[...data.sent,key].slice(-80);
+data.inbox=[{time:Date.now(),category,title,body,read:false},...data.inbox].slice(0,40);
+saveData();updateBell();
+if(data.reminder&&!isQuietTime()){
+playSound();
+if(document.visibilityState!=="visible")sendHydroNotification(title,body,"hydro-"+category,category==="reminder");
+else showToast(category==="reminder"?body:title)
 }
+if(document.getElementById("alerts").classList.contains("active"))renderAlerts();
+return true
 }
+function awakeShare(now=new Date()){
+const wake=timeToMinutes(data.quietEnd),sleep=timeToMinutes(data.quietStart),length=(sleep-wake+1440)%1440||1440;
+return Math.min(1,((now.getHours()*60+now.getMinutes()-wake+1440)%1440)/length)
+}
+function reminderMinutes(){
+let minutes=data.reminderInterval||60;
+if(data.adaptive){
+const gap=todayTotal()/data.goal-awakeShare();
+if(gap<-.2)minutes*=.66;else if(gap>.15)minutes*=1.5
+}
+if(isHot())minutes*=.8;
+return Math.max(20,Math.round(minutes))
+}
+function nextReminderTime(){return Math.max(data.snoozeUntil||0,(data.lastReminder||Date.now())+reminderMinutes()*60000)}
+function checkHydrationReminder(){
+if(!currentUser||(currentUser.type==="account"&&!synced))return;
+const now=Date.now(),hour=new Date(),today=dateKey();diag.lastCheck=now;
+if(isQuietTime())return;
+const mins=hour.getHours()*60+hour.getMinutes(),sinceWake=(mins-timeToMinutes(data.quietEnd)+1440)%1440,toSleep=(timeToMinutes(data.quietStart)-mins+1440)%1440;
+if(sinceWake<180)notify("briefing","Good morning ☀️","Today's goal is "+fmt(data.goal)+". Start with a glass of water.",today+"-am");
+if(toSleep<=120&&todayTotal())notify("briefing","Evening check-in 🌙","You've had "+fmt(todayTotal())+" of "+fmt(data.goal)+" today.",today+"-pm");
+weeklyReport();checkWeather();
+if(!data.reminder||todayTotal()>=data.goal)return;
+if(!data.lastReminder){data.lastReminder=now;saveData();return}
+if(now<nextReminderTime())return;
+const missed=now-data.lastReminder>reminderMinutes()*120000;
+data.lastReminder=now;data.snoozeUntil=0;
+if(!notify("reminder",missed?"Welcome back 👋":"Hydro 💧",missed?"You may have missed a reminder. "+fmt(Math.max(0,data.goal-todayTotal()))+" to go today.":pick(VOICES[data.personality])))saveData()
+}
+function progressCheck(){
+const share=todayTotal()/data.goal,today=dateKey(),reached=[100,75,50,25].find(p=>share*100>=p);
+if(reached){
+const fresh=!data.sent.includes(today+"-p"+reached);
+if(fresh){[25,50,75].filter(p=>p<reached).forEach(p=>{if(!data.sent.includes(today+"-p"+p))data.sent.push(today+"-p"+p)});
+notify("progress",reached===100?"Goal reached 🎉":reached+"% of your goal 💧",reached===100?"You did it today. No need to push beyond it.":fmt(data.goal-todayTotal())+" to go.",today+"-p"+reached)}
+}
+const run=streakCount();
+[3,7,14,30,60,100].forEach(n=>{if(run===n)notify("achievement",n+"-day streak 🔥","Brilliant consistency. Check your badges and outfits.",today+"-s"+n)});
+if(data.entries.length===1)notify("achievement","First Sip badge 🏅","Your journey has started.","first-sip")
+}
+function weeklyReport(){
+const monday=new Date();monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+let logged=0,met=0,sum=0;
+for(let i=1;i<=7;i++){const d=new Date(monday);d.setDate(d.getDate()-i);const key=dateKey(d),total=data.entries.filter(e=>e.date===key).reduce((a,e)=>a+e.ml,0);if(total){logged++;sum+=total;if(total>=goalForDate(key))met++}}
+if(logged)notify("report","Your weekly report 📊","Last week: logged "+logged+" of 7 days, goal met on "+met+", average "+fmt(sum/logged)+" on logged days.","week-"+dateKey(monday))
+}
+/* Weather stays on this device; only rounded coordinates are sent to Open-Meteo. */
+let temperature=null,weatherAt=0;
+function weatherPlace(){try{return JSON.parse(localStorage.getItem("hydro_weather"))}catch(e){return null}}
+function isHot(){return !!weatherPlace()&&temperature>=31}
+async function checkWeather(){
+const place=weatherPlace();if(!place||data.muted.includes("weather")||Date.now()-weatherAt<3600000)return;
+weatherAt=Date.now();
+try{
+const res=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+"&current=temperature_2m");
+temperature=(await res.json()).current.temperature_2m;
+if(isHot())notify("weather","It's hot: "+Math.round(temperature)+"°C ☀️","Keep water close and sip a bit more often.",dateKey()+"-hot")
+}catch(e){diag.error="Weather unavailable"}
+}
+function snooze(){data.snoozeUntil=Date.now()+data.snooze*60000;saveData();renderAlerts();showToast("Snoozed for "+data.snooze+" minutes")}
+function updateBell(){const n=data.inbox.filter(x=>!x.read).length,b=document.getElementById("unread");b.textContent=n>9?"9+":n;b.classList.toggle("hidden",!n)}
+function openInbox(){if(data.inbox.some(x=>!x.read)){data.inbox=data.inbox.map(x=>({...x,read:true}));saveData()}updateBell();renderSettings();renderAlerts()}
+function renderAlerts(){
+const clock=t=>t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"not yet";
+const next=document.getElementById("nextReminder");
+next.textContent=!data.reminder?"Off":todayTotal()>=data.goal?"Done for today 🎉":isQuietTime()?"After quiet hours":"About "+clock(Math.max(Date.now(),nextReminderTime()));
+const gap=todayTotal()/data.goal-awakeShare();
+document.getElementById("paceText").textContent=!data.adaptive?"Every "+data.reminderInterval+" minutes":gap<-.2?"You're a bit behind, so I'll check in sooner.":gap>.15?"You're ahead, so I'll give you space.":"You're on pace.";
+const list=document.getElementById("inbox");list.replaceChildren();
+if(!data.inbox.length)list.appendChild(make("div","empty","Your messages will appear here."));
+let day="";
+data.inbox.forEach(item=>{
+const label=new Date(item.time).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+if(label!==day){day=label;list.appendChild(make("div","inbox-day",label))}
+const row=make("div","log-row"),text=make("div");text.append(make("div","log-name",item.title),make("div","log-time",item.body));
+row.append(text,make("small","",clock(item.time)));list.appendChild(row)
+});
+const dots=document.getElementById("historyDots");dots.replaceChildren();
+for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const n=data.inbox.filter(x=>dateKey(new Date(x.time))===dateKey(d)).length,cell=make("span",n?"on":"",d.getDate());cell.title=n+" messages";dots.appendChild(cell)}
+document.getElementById("nPersonality").value=data.personality;document.getElementById("nSnooze").value=data.snooze;document.getElementById("nSound").value=data.sound;
+document.getElementById("nAdaptive").checked=data.adaptive;document.getElementById("nWeather").checked=!!weatherPlace();
+const box=document.getElementById("nCategories");box.replaceChildren();
+Object.entries(CATEGORIES).forEach(([id,name])=>{
+const row=make("label","setting-row"),toggle=make("input","toggle");toggle.type="checkbox";toggle.checked=!data.muted.includes(id);
+toggle.onchange=()=>{data.muted=toggle.checked?data.muted.filter(x=>x!==id):[...data.muted,id];saveData()};
+row.append(make("span","setting-name",name),toggle);box.appendChild(row)
+});
+const permission=notificationSupported()?Notification.permission:"not supported";
+const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const d=document.getElementById("diagnostics");d.replaceChildren();
+["Permission: "+permission,"Background helper: "+(navigator.serviceWorker?.controller?"ready":"not ready, reload once"),"Installed on home screen: "+(installed?"yes":"no"),"Time zone: "+Intl.DateTimeFormat().resolvedOptions().timeZone,"Last check: "+clock(diag.lastCheck),"Last phone notification: "+clock(diag.lastSent),diag.error?"Last problem: "+diag.error:"No problems recorded",
+permission==="denied"?"To fix: open your phone or browser settings, allow notifications for Hydro, then reload.":permission==="not supported"?"On iPhone, add Hydro to your Home Screen and open it from there. Messages still appear in the inbox.":""].filter(Boolean).forEach(line=>d.appendChild(make("div","",line)))
+}
+document.getElementById("openAlerts").onclick=()=>switchTab("alerts");
+document.getElementById("logNow").onclick=()=>{addWater(data.presets[1]||data.presets[0]);renderAlerts()};
+document.getElementById("snoozeNow").onclick=snooze;
+document.getElementById("clearInbox").onclick=()=>{data.inbox=[];saveData();updateBell();renderAlerts()};
+[["nPersonality","personality",String],["nSnooze","snooze",Number],["nSound","sound",String]].forEach(([id,key,type])=>document.getElementById(id).onchange=e=>{data[key]=type(e.target.value);saveData();if(key==="sound")playSound();renderAlerts()});
+document.getElementById("nAdaptive").onchange=e=>{data.adaptive=e.target.checked;saveData();renderAlerts()};
+document.getElementById("nWeather").onchange=e=>{
+if(!e.target.checked){localStorage.removeItem("hydro_weather");temperature=null;renderAlerts();return}
+if(!navigator.geolocation){showToast("Location is not available");e.target.checked=false;return}
+navigator.geolocation.getCurrentPosition(p=>{localStorage.setItem("hydro_weather",JSON.stringify({lat:p.coords.latitude.toFixed(1),lon:p.coords.longitude.toFixed(1)}));weatherAt=0;checkWeather();renderAlerts();showToast("Weather tips are on ☀️")},()=>{e.target.checked=false;showToast("Location was not allowed")})
+};
+/* Buttons on a notification */
+let pendingAction=new URLSearchParams(location.search).get("action");
+if(pendingAction)history.replaceState(null,"",location.pathname);
+function runPendingAction(){
+if(!pendingAction||!currentUser||(currentUser.type==="account"&&!synced))return;
+const action=pendingAction;pendingAction=null;
+if(action==="log")addWater(data.presets[1]||data.presets[0]);else if(action==="snooze")snooze()
+}
+navigator.serviceWorker?.addEventListener("message",e=>{if(e.data?.action){pendingAction=e.data.action;runPendingAction()}});
 document.getElementById("enableNotifications").onclick=requestNotificationPermission;
 document.getElementById("testNotification").onclick=testHydroNotification;
 document.getElementById("saveReminderSettings").onclick=()=>{
@@ -1268,33 +1464,16 @@ data.reminderInterval=interval;
 data.quietStart=start;
 data.quietEnd=end;
 saveData();
-showToast("Reminder settings saved ✓");
+showToast("Reminder settings saved ✓");renderAlerts();
 };
 document.getElementById("reminderToggle").onchange=async e=>{
-let enabled=e.target.checked;
-if(enabled){
-if(!notificationSupported()){
-e.target.checked=false;
-showToast("This browser does not support notifications.");
-return;
-}
-let allowed=await requestNotificationPermission();
-if(!allowed){
-e.target.checked=false;
-data.reminder=false;
+const enabled=e.target.checked;
+const allowed=enabled&&notificationSupported()&&await requestNotificationPermission();
+data.reminder=enabled;
+if(enabled)data.lastReminder=Date.now();
 saveData();
-return;
-}
-data.reminder=true;
-data.lastReminder=Date.now();
-saveData();
-showToast("Water reminders enabled 🔔");
-}else{
-data.reminder=false;
-saveData();
-showToast("Water reminders paused");
-}
-updateNotificationStatus();
+showToast(!enabled?"Water reminders paused":allowed?"Water reminders enabled 🔔":"Reminders will show inside Hydro only");
+updateNotificationStatus();renderAlerts();
 };
 setInterval(checkHydrationReminder,30000);
 let shownDay=dateKey();
@@ -1586,7 +1765,7 @@ else showAuth("signin");
 loadFirebase().catch(err=>{if(!currentUser)showAuthMessage(err.message)})
 }
 initialize();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+navigator.serviceWorker?.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
