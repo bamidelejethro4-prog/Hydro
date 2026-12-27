@@ -434,7 +434,14 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 .menu-button:active{transform:scale(.88)}
 .menu.hidden,.menu.hidden+.menu-button{display:none}
 #home>.header{padding-right:50px}
-.card.benefit{margin-bottom:14px;width:100%}
+.benefits{grid-column:1/-1;width:100%;min-width:0;margin-bottom:16px}
+.benefit-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0;scrollbar-width:none}
+.benefit{flex:0 0 76%;max-width:270px;scroll-snap-align:start;border-radius:22px;padding:16px;color:#fff;text-align:left}
+.benefit span{font-size:30px;display:block}.benefit strong{display:block;font-size:17px;margin:6px 0}.benefit p{font-size:13px;line-height:1.45;margin:0}
+.benefit.why{background:linear-gradient(150deg,#0b2a66,#1668e3)}.benefit.water{background:linear-gradient(150deg,#0891b2,#1668e3)}
+.benefit.tea{background:linear-gradient(150deg,#3f7d20,#2f5d18)}.benefit.coffee{background:linear-gradient(150deg,#8a5636,#4a2c1b)}
+.benefit.milk{background:linear-gradient(150deg,#53657d,#35445a)}.benefit.juice{background:linear-gradient(150deg,#c2540a,#9a3f06)}
+.benefits small{display:block;font-size:10px;color:var(--muted)}
 .phone{padding-bottom:35px}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.drink-chip span,.drink-chip.selected span,.drink-chip.pop,#pourFill::before,#pourFill i,.pour-glass.slosh,.buddy-grid .shake{animation:none}}
@@ -563,6 +570,18 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <button class="undo-button" id="undoHome" disabled>↶ Undo last entry</button>
 </div>
 <div class="dash">
+<section class="benefits" aria-label="Drink benefits">
+<div class="card-title">Drink benefits 💡</div>
+<div class="benefit-row" tabindex="0">
+<article class="benefit why"><span>🌊</span><strong>Stay hydrated</strong><p>It helps you control body heat, digest food and stay alert. Drink more in hot weather or when active.</p></article>
+<article class="benefit water"><span>💧</span><strong>Water</strong><p>No sugar, no calories and kind to your teeth. The best everyday choice.</p></article>
+<article class="benefit tea"><span>🍵</span><strong>Tea</strong><p>Counts towards your fluids. Best without much sugar. Choose herbal or decaf if caffeine bothers you.</p></article>
+<article class="benefit coffee"><span>☕</span><strong>Coffee</strong><p>Counts towards your fluids. Up to about 4 cups a day suits most adults; much less if pregnant.</p></article>
+<article class="benefit milk"><span>🥛</span><strong>Milk</strong><p>Hydrates and gives you calcium and protein. Lower-fat is a good pick for adults.</p></article>
+<article class="benefit juice"><span>🧃</span><strong>Juice</strong><p>Gives some vitamins but lots of sugar. One small glass (150 ml) a day, with a meal.</p></article>
+</div>
+<small>Swipe to see more. General information from NHS advice, not medical advice. If your doctor limits your drinks, follow your doctor.</small>
+</section>
 <div class="card tip">💡 <span id="dailyTip"></span></div>
 <div class="card"><div class="card-title">Today's Timeline</div><div id="timeline"></div></div>
 <div class="card"><div class="card-title">This Week</div><div class="week" id="weekPreview"></div><div class="setting-desc" id="insight"></div></div>
@@ -601,17 +620,6 @@ body.dark .card.hero{background:linear-gradient(135deg,#0b2a66,#1668e3)}
 <div class="presets" id="buddyTabs"><button class="preset" data-set="common">Buddies</button><button class="preset" data-set="rare">Rare</button></div>
 <p class="setting-desc" id="buddyNote"></p>
 <div class="buddy-grid" id="buddyGrid"></div>
-</section>
-
-<section class="screen" id="benefits">
-<h1 class="page-heading">Drink benefits 💡</h1><p class="page-sub">What your drinks do for you.</p>
-<div class="card benefit"><div class="card-title">🌊 Why stay hydrated</div><div class="setting-desc">Water helps your body control its temperature, digest food and stay alert. Pale yellow pee is a good sign you're drinking enough. You need more in hot weather, when exercising or when ill.</div></div>
-<div class="card benefit"><div class="card-title">💧 Water</div><div class="setting-desc">No sugar and no calories, and kind to your teeth. It's the best everyday choice.</div></div>
-<div class="card benefit"><div class="card-title">🍵 Tea</div><div class="setting-desc">Counts towards your fluids. It's best without much sugar. Most tea has caffeine, so choose herbal or decaf if that bothers you.</div></div>
-<div class="card benefit"><div class="card-title">☕ Coffee</div><div class="setting-desc">Also counts towards your fluids in normal amounts. Up to about 4 cups a day is fine for most adults. If you're pregnant, have much less.</div></div>
-<div class="card benefit"><div class="card-title">🥛 Milk</div><div class="setting-desc">Hydrates and gives you calcium and protein. Lower-fat milk is a good pick for adults.</div></div>
-<div class="card benefit"><div class="card-title">🧃 Juice</div><div class="setting-desc">Gives some vitamins, but has a lot of sugar. Keep it to one small glass (150 ml) a day, with a meal.</div></div>
-<div class="card benefit"><div class="setting-desc">General information based on NHS advice, not medical advice. If a doctor told you to limit drinks, follow your doctor.</div></div>
 </section>
 
 <section class="screen" id="alerts">
@@ -707,7 +715,6 @@ Using guest mode? Do not remove the app, or your drink history may be lost. Turn
 <button type="button" id="openIcons">📱 App icon</button>
 <button type="button" id="openMascots">🎨 Change mascot</button>
 <button type="button" id="openPlanHome">✨ My water plan</button>
-<button type="button" data-tab="benefits">💡 Drink benefits</button>
 <button type="button" data-tab="alerts">🔔 Reminders</button>
 <button type="button" data-tab="premium">👑 Premium</button>
 <button type="button" data-tab="settings">⚙️ Settings</button>
